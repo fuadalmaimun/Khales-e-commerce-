@@ -71,7 +71,7 @@ export default function ProductsClient() {
         },
         { key: "stock", label: "Stock (pieces)", type: "number", required: true },
         { key: "size", label: "Size", placeholder: "1L / 500g" },
-        { key: "image", label: "Image URL", placeholder: "https://…" },
+        { key: "image", label: "Product image", type: "image" },
         { key: "description", label: "Description", type: "textarea" },
         { key: "ingredients", label: "Ingredients", placeholder: "খাঁটি সরিষা বীজ" },
         { key: "bestSelling", label: "Show “Best Selling” badge", type: "checkbox" },

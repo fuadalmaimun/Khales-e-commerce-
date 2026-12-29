@@ -11,6 +11,7 @@ const { sendPush } = require("../push");
 const { makeSlug, publicUser } = require("../utils/helpers");
 const seedData = require("../seedData");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const { updateAuthAccount, getCredentialHash } = require("../authSync");
 
@@ -18,6 +19,32 @@ const router = express.Router();
 
 // Every admin route needs a logged-in admin (403 for customers).
 router.use(protect, adminOnly);
+
+
+// ---------- Cloudinary signed upload ----------
+// POST /api/admin/upload/sign { folder? } -> signature for direct
+// browser -> Cloudinary upload. Admin only (router guard above).
+// Needs CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET
+// in server env. Without them: 503 with a clear setup message.
+router.post("/upload/sign", (req, res) => {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
+    return res.status(503).json({
+      message:
+        "Image upload is not set up yet. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in Vercel (khales-server) Environment Variables, then redeploy.",
+      code: "CLOUDINARY_NOT_CONFIGURED",
+    });
+  }
+  const folder = String(req.body?.folder || "khales").replace(/[^a-zA-Z0-9/_-]/g, "") || "khales";
+  const timestamp = Math.round(Date.now() / 1000);
+  const signature = crypto
+    .createHash("sha1")
+    .update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`)
+    .digest("hex");
+  res.json({ cloudName, apiKey, timestamp, signature, folder });
+});
 
 // ---------- Stats ----------
 // GET /api/admin/stats

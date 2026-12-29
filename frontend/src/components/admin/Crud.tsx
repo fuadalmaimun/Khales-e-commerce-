@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Check, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import {
   EmptyState,
   Notice,
@@ -20,11 +20,95 @@ import { apiFetch } from "@/lib/api";
 export interface Field {
   key: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "image";
   options?: { value: string; label: string }[];
   required?: boolean;
   placeholder?: string;
   help?: string;
+}
+
+
+// Image upload field: file picker -> signed Cloudinary upload (signature
+// from our admin-only backend) -> stored secure_url. No manual URL input.
+function ImageField({
+  id, value, onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (url: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState("");
+
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setError(""); setBusy(true); setProgress(0);
+    try {
+      const sign = await apiFetch<{
+        cloudName: string; apiKey: string; timestamp: number;
+        signature: string; folder: string;
+      }>("/admin/upload/sign", { method: "POST", body: JSON.stringify({ folder: "khales" }) });
+      const url = await new Promise<string>((resolve, reject) => {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("api_key", sign.apiKey);
+        fd.append("timestamp", String(sign.timestamp));
+        fd.append("signature", sign.signature);
+        fd.append("folder", sign.folder);
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${sign.cloudName}/image/upload`);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100));
+        };
+        xhr.onload = () => {
+          try {
+            const d = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && d.secure_url) resolve(d.secure_url);
+            else reject(new Error(d?.error?.message || "Upload failed. Please try again."));
+          } catch { reject(new Error("Upload failed. Please try again.")); }
+        };
+        xhr.onerror = () => reject(new Error("Upload failed. Check your internet and try again."));
+        xhr.send(fd);
+      });
+      onChange(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-slate-300 text-slate-400">
+            <ImagePlus className="h-6 w-6" aria-hidden />
+          </span>
+        )}
+        <div>
+          <label htmlFor={id} className={`${adminBtnGhost} cursor-pointer`}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
+            {busy ? `Uploading ${progress}%` : value ? "Change image" : "Upload image"}
+          </label>
+          <input id={id} type="file" accept="image/*" className="hidden" disabled={busy}
+            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+          {value && !busy && (
+            <button type="button" onClick={() => onChange("")}
+              className="ml-2 text-sm font-semibold text-red-600 hover:underline">Remove</button>
+          )}
+        </div>
+      </div>
+      {busy && (
+        <div className="mt-2 h-2 w-full overflow-hidden rounded bg-slate-100">
+          <div className="h-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      )}
+      {error && <p className="mt-1 text-xs font-semibold text-red-600">{error}</p>}
+    </div>
+  );
 }
 
 type Row = Record<string, unknown> & { _id: string };
@@ -105,6 +189,12 @@ export default function Crud({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
+    const missingImage = fields.find((f) => f.type === "image" && f.required && !form[f.key]);
+    if (missingImage) {
+      setMsgTone("error");
+      setMsg(`Please upload a ${missingImage.label.toLowerCase()} first.`);
+      return;
+    }
     setSaving(true);
     const body: Record<string, unknown> = {};
     fields.forEach((field) => {
@@ -196,7 +286,13 @@ export default function Crud({
                 {field.label}
                 {field.required ? " *" : ""}
               </label>
-              {field.type === "textarea" ? (
+              {field.type === "image" ? (
+                <ImageField
+                  id={`f-${field.key}`}
+                  value={String(form[field.key] ?? "")}
+                  onChange={(url) => setForm((f) => ({ ...f, [field.key]: url }))}
+                />
+              ) : field.type === "textarea" ? (
                 <textarea
                   id={`f-${field.key}`}
                   required={field.required}

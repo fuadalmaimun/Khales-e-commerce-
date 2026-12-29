@@ -22,7 +22,7 @@ export default function CategoriesClient() {
         { key: "name", label: "Category name (Bangla)", required: true, placeholder: "সরিষার তেল" },
         { key: "nameEn", label: "Category name (English)", placeholder: "Mustard Oil" },
         { key: "slug", label: "Slug (URL)", required: true, placeholder: "mustard-oil" },
-        { key: "image", label: "Image URL", placeholder: "https://…" },
+        { key: "image", label: "Category image", type: "image" },
         {
           key: "sortOrder",
           label: "Show order",

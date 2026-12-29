@@ -19,7 +19,7 @@ export default function BannersClient() {
       ]}
       fields={[
         { key: "title", label: "Title", placeholder: "খাঁটি সরিষার তেল অফার" },
-        { key: "image", label: "Image URL", required: true, placeholder: "/images/cover.jpg or https://…" },
+        { key: "image", label: "Banner image", type: "image", required: true },
         { key: "link", label: "Click goes to", placeholder: "/category/mustard-oil" },
         {
           key: "sortOrder",
