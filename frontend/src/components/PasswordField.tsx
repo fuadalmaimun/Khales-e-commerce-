@@ -1,5 +1,7 @@
 "use client";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface PasswordFieldProps {
   id?: string;
@@ -24,6 +26,7 @@ export default function PasswordField({
   disabled,
 }: PasswordFieldProps) {
   const [show, setShow] = useState(false);
+  const { t } = useLanguage();
 
   return (
     <div className="relative">
@@ -34,7 +37,7 @@ export default function PasswordField({
         minLength={minLength}
         autoComplete={autoComplete}
         disabled={disabled}
-        className="field pr-12"
+        className="field pe-12"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -42,44 +45,12 @@ export default function PasswordField({
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        aria-label={show ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
+        aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")}
         aria-pressed={show}
-        title={show ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-gray-500 transition hover:text-deep focus:outline-none focus:ring-2 focus:ring-mint"
+        title={show ? t("auth.hidePassword") : t("auth.showPassword")}
+        className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-gray-500 transition hover:text-deep focus:outline-none focus:ring-2 focus:ring-mint"
       >
-        {show ? (
-          // Eye-off icon
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-            <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-            <line x1="2" x2="22" y1="2" y2="22" />
-          </svg>
-        ) : (
-          // Eye icon
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        )}
+        {show ? <EyeOff className="h-5 w-5" aria-hidden /> : <Eye className="h-5 w-5" aria-hidden />}
       </button>
     </div>
   );

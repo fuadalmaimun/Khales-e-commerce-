@@ -1,6 +1,8 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
 import { fallbackBanners } from "@/lib/data";
 import type { Banner } from "@/lib/types";
@@ -18,6 +20,7 @@ const fallbackSlides = fallbackBanners
   .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
 export default function HeroCarousel() {
+  const { t } = useLanguage();
   const [slides, setSlides] = useState<Banner[]>(fallbackSlides);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -79,7 +82,8 @@ export default function HeroCarousel() {
 
   return (
     <section
-      aria-label="প্রধান ব্যানার"
+      dir="ltr"
+      aria-label={t("hero.aria")}
       className="relative overflow-hidden select-none max-w-7xl mx-auto sm:rounded-b-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => { if (!dragging) setPaused(false); }}
@@ -103,7 +107,7 @@ export default function HeroCarousel() {
               className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-xl opacity-60 pointer-events-none" />
             {/* whole banner visible, text never cropped */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt={s.title || "খালেস প্রোডাক্ট ব্যানার"} draggable={false}
+            <img src={s.image} alt={s.title || t("hero.bannerAlt")} draggable={false}
               className="relative w-full h-[230px] sm:h-[340px] lg:h-[430px] xl:h-[470px] object-contain object-center pointer-events-none" />
           </Link>
         ))}
@@ -112,17 +116,17 @@ export default function HeroCarousel() {
         <>
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
             {slides.map((s, i) => (
-              <button key={`${s.image}-dot-${i}`} onClick={() => go(i)} aria-label={`ব্যানার ${i + 1} দেখুন`}
+              <button key={`${s.image}-dot-${i}`} onClick={() => go(i)} aria-label={t("hero.viewBanner", { n: i + 1 })}
                 onPointerDown={(e) => e.stopPropagation()}
                 className={`h-2.5 rounded-full transition-all ${i === index ? "w-8 bg-mustard" : "w-2.5 bg-white/80"}`} />
             ))}
           </div>
-          <button onClick={() => go(index - 1)} aria-label="আগের ব্যানার"
+          <button onClick={() => go(index - 1)} aria-label={t("hero.prev")}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">‹</button>
-          <button onClick={() => go(index + 1)} aria-label="পরের ব্যানার"
+            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white flex items-center justify-center"><ChevronLeft className="w-5 h-5" aria-hidden /></button>
+          <button onClick={() => go(index + 1)} aria-label={t("hero.next")}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">›</button>
+            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white flex items-center justify-center"><ChevronRight className="w-5 h-5" aria-hidden /></button>
         </>
       )}
     </section>

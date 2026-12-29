@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import AdminGuard from "@/components/AdminGuard";
 
 export const metadata: Metadata = {
-  title: "অ্যাডমিন প্যানেল | Admin",
-  description: "খালেস প্রোডাক্ট অ্যাডমিন প্যানেল।",
+  title: "Admin Panel | Khales Product",
+  description: "Khales Product admin panel.",
   robots: { index: false, follow: false },
 };
 

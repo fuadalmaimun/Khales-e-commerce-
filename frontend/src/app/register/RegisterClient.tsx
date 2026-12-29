@@ -1,12 +1,15 @@
 "use client";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import PasswordField from "@/components/PasswordField";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function RegisterClient() {
   const { register } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
   const [error, setError] = useState("");
@@ -25,28 +28,28 @@ export default function RegisterClient() {
       });
       router.push("/profile");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "অ্যাকাউন্ট খোলা যায়নি।");
+      setError(err instanceof Error ? err.message : t("auth.registerFailed"));
     } finally { setBusy(false); }
   }
 
   return (
     <div className="max-w-md mx-auto px-3 sm:px-4 py-6 sm:py-10">
-      <h1 className="text-3xl font-extrabold text-deep text-center mb-6">নতুন অ্যাকাউন্ট খুলুন</h1>
+      <h1 className="text-3xl font-extrabold text-deep text-center mb-6 flex items-center justify-center gap-2.5"><UserPlus className="w-8 h-8 text-leaf" aria-hidden />{t("auth.registerTitle")}</h1>
       <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
         <div>
-          <label className="label" htmlFor="name">আপনার নাম *</label>
-          <input id="name" required autoComplete="name" className="field" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="পুরো নাম" />
+          <label className="label" htmlFor="name">{t("common.yourName")}</label>
+          <input id="name" required autoComplete="name" className="field" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("auth.fullNamePlaceholder")} />
         </div>
         <div>
-          <label className="label" htmlFor="email">ইমেইল *</label>
+          <label className="label" htmlFor="email">{t("common.email")}</label>
           <input id="email" type="email" required autoComplete="email" className="field" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="you@example.com" />
         </div>
         <div>
-          <label className="label" htmlFor="phone">মোবাইল নম্বর *</label>
+          <label className="label" htmlFor="phone">{t("common.mobile")}</label>
           <input id="phone" required inputMode="tel" autoComplete="tel" className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="01XXXXXXXXX" />
         </div>
         <div>
-          <label className="label" htmlFor="password">পাসওয়ার্ড *</label>
+          <label className="label" htmlFor="password">{t("common.password")}</label>
           <PasswordField
             id="password"
             required
@@ -54,13 +57,13 @@ export default function RegisterClient() {
             autoComplete="new-password"
             value={form.password}
             onChange={(v) => set("password", v)}
-            placeholder="কমপক্ষে ৮ অক্ষর"
+            placeholder={t("auth.passwordMinPlaceholder")}
           />
         </div>
         {error && <p className="text-red-600 font-semibold text-sm" role="alert">{error}</p>}
-        <button disabled={busy} className="btn-primary w-full">{busy ? "অ্যাকাউন্ট খোলা হচ্ছে…" : "অ্যাকাউন্ট খুলুন"}</button>
+        <button disabled={busy} className="btn-primary w-full flex items-center justify-center gap-2"><UserPlus className="w-5 h-5" aria-hidden />{busy ? t("auth.creatingAccount") : t("auth.createAccountBtn")}</button>
         <p className="text-center text-gray-600 text-sm">
-          অ্যাকাউন্ট আছে? <Link href="/login" className="text-leaf font-bold underline">লগইন করুন</Link>
+          {t("auth.haveAccount")} <Link href="/login" className="text-leaf font-bold underline">{t("auth.loginBtn")}</Link>
         </p>
       </form>
     </div>

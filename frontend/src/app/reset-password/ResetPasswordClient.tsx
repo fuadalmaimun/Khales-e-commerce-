@@ -1,11 +1,14 @@
 "use client";
+import { KeyRound, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import PasswordField from "@/components/PasswordField";
+import { useLanguage } from "@/context/LanguageContext";
 import { authClient, authErrorMessage, clearAuthStorage } from "@/lib/auth-client";
 
 export default function ResetPasswordClient() {
+  const { t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token") || "";
@@ -20,7 +23,7 @@ export default function ResetPasswordClient() {
     e.preventDefault();
     setError("");
     if (password !== confirm) {
-      setError("দুইবার দেওয়া পাসওয়ার্ড এক হয়নি। একই পাসওয়ার্ড আবার দিন।");
+      setError(t("auth.passwordMismatch"));
       return;
     }
     setBusy(true);
@@ -31,7 +34,7 @@ export default function ResetPasswordClient() {
       });
       if (authError) {
         setError(
-          authErrorMessage(authError, "পাসওয়ার্ড বদলানো যায়নি। আবার চেষ্টা করুন।"),
+          authErrorMessage(authError, t("auth.resetFailed")),
         );
         return;
       }
@@ -39,7 +42,7 @@ export default function ResetPasswordClient() {
       clearAuthStorage();
       router.push("/login?reset=success");
     } catch {
-      setError("ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ ঠিক করে আবার চেষ্টা করুন।");
+      setError(t("common.connectionError"));
     } finally {
       setBusy(false);
     }
@@ -48,20 +51,16 @@ export default function ResetPasswordClient() {
   if (!token || linkError) {
     return (
       <div className="max-w-md mx-auto px-3 sm:px-4 py-10">
-        <h1 className="text-3xl font-extrabold text-deep text-center mb-6">নতুন পাসওয়ার্ড দিন</h1>
+        <h1 className="text-3xl font-extrabold text-deep text-center mb-6 flex items-center justify-center gap-2.5"><KeyRound className="w-8 h-8 text-leaf" aria-hidden />{t("auth.newPasswordTitle")}</h1>
         <div className="bg-white border border-mint rounded-2xl p-6 space-y-4 shadow-sm text-center">
-          <p className="text-5xl" aria-hidden>⚠️</p>
-          <p className="font-semibold text-deep">
-            এই লিংকটির মেয়াদ শেষ হয়ে গেছে বা লিংকটি ভুল।
-          </p>
-          <p className="text-gray-600 text-sm">
-            আবার পাসওয়ার্ড রিসেটের অনুরোধ করে নতুন লিংক নিন।
-          </p>
+          <TriangleAlert className="w-16 h-16 mx-auto text-mustard" aria-hidden />
+          <p className="font-semibold text-deep">{t("auth.linkExpired")}</p>
+          <p className="text-gray-600 text-sm">{t("auth.linkExpiredText")}</p>
           <Link href="/forgot-password" className="btn-primary w-full">
-            নতুন রিসেট লিংক নিন
+            {t("auth.getNewResetLink")}
           </Link>
           <p className="text-center text-gray-600 text-sm">
-            <Link href="/login" className="text-leaf font-bold underline">লগইন পেজে ফিরুন</Link>
+            <Link href="/login" className="text-leaf font-bold underline">{t("common.backToLogin")}</Link>
           </p>
         </div>
       </div>
@@ -70,10 +69,10 @@ export default function ResetPasswordClient() {
 
   return (
     <div className="max-w-md mx-auto px-3 sm:px-4 py-10">
-      <h1 className="text-3xl font-extrabold text-deep text-center mb-6">নতুন পাসওয়ার্ড দিন</h1>
+      <h1 className="text-3xl font-extrabold text-deep text-center mb-6 flex items-center justify-center gap-2.5"><KeyRound className="w-8 h-8 text-leaf" aria-hidden />{t("auth.newPasswordTitle")}</h1>
       <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-6 space-y-4 shadow-sm">
         <div>
-          <label className="label" htmlFor="password">নতুন পাসওয়ার্ড *</label>
+          <label className="label" htmlFor="password">{t("auth.newPassword")}</label>
           <PasswordField
             id="password"
             required
@@ -81,11 +80,11 @@ export default function ResetPasswordClient() {
             autoComplete="new-password"
             value={password}
             onChange={setPassword}
-            placeholder="কমপক্ষে ৮ অক্ষর"
+            placeholder={t("auth.passwordMinPlaceholder")}
           />
         </div>
         <div>
-          <label className="label" htmlFor="confirm-password">নতুন পাসওয়ার্ড আবার দিন *</label>
+          <label className="label" htmlFor="confirm-password">{t("auth.newPasswordAgain")}</label>
           <PasswordField
             id="confirm-password"
             required
@@ -93,15 +92,15 @@ export default function ResetPasswordClient() {
             autoComplete="new-password"
             value={confirm}
             onChange={setConfirm}
-            placeholder="একই পাসওয়ার্ড আবার লিখুন"
+            placeholder={t("auth.samePasswordPlaceholder")}
           />
         </div>
         {error && <p className="text-red-600 font-semibold text-sm" role="alert">{error}</p>}
-        <button disabled={busy} className="btn-primary w-full">
-          {busy ? "পাসওয়ার্ড বদলানো হচ্ছে…" : "পাসওয়ার্ড বদলান"}
+        <button disabled={busy} className="btn-primary w-full flex items-center justify-center gap-2">
+          <KeyRound className="w-5 h-5" aria-hidden />{busy ? t("auth.changingPassword") : t("auth.changePassword")}
         </button>
         <p className="text-center text-gray-600 text-sm">
-          <Link href="/login" className="text-leaf font-bold underline">লগইন পেজে ফিরুন</Link>
+          <Link href="/login" className="text-leaf font-bold underline">{t("common.backToLogin")}</Link>
         </p>
       </form>
     </div>

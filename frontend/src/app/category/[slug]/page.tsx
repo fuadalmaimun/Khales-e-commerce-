@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import CategorySort from "@/components/CategorySort";
+import { CategoryIcon } from "@/components/icons";
 import ProductCard from "@/components/ProductCard";
+import { CatDesc, CatName, T } from "@/components/T";
 import { getCategories, getProducts } from "@/lib/api";
 import { fallbackCategories } from "@/lib/data";
 
@@ -26,13 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-const sortOptions = [
-  { value: "", label: "সাজানো: ডিফল্ট" },
-  { value: "price-asc", label: "দাম: কম থেকে বেশি" },
-  { value: "price-desc", label: "দাম: বেশি থেকে কম" },
-  { value: "rating", label: "রেটিং অনুযায়ী" },
-];
-
 export default async function CategoryPage({
   params, searchParams,
 }: {
@@ -48,24 +45,27 @@ export default async function CategoryPage({
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6">
-      <nav aria-label="ব্রেডক্রাম্ব" className="text-sm text-gray-500 mb-3">
-        <Link href="/" className="hover:text-leaf">হোম</Link> {"›"} <span className="text-deep font-semibold">{cat!.name}</span>
+      <nav className="text-sm text-gray-500 mb-3 flex items-center gap-1 flex-wrap">
+        <Link href="/" className="hover:text-leaf"><T k="common.home" /></Link>
+        <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
+        <span className="text-deep font-semibold"><CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} /></span>
       </nav>
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
-          <h1 className="text-3xl font-extrabold text-deep">{cat!.emoji} {cat!.name}</h1>
-          {cat!.description && <p className="text-gray-600 mt-1">{cat!.description} — মোট {products.length}টি পণ্য</p>}
+          <h1 className="text-3xl font-extrabold text-deep flex items-center gap-2.5">
+            <CategoryIcon slug={cat!.slug} className="w-8 h-8 text-leaf shrink-0" />
+            <CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} />
+          </h1>
+          <p className="text-gray-600 mt-1">
+            <CatDesc slug={cat!.slug} description={cat!.description}
+              fallbackDescription={fallbackCategories.find((c) => c.slug === slug)?.description} />
+            {" — "}<T k="category.totalProducts" vars={{ count: products.length }} />
+          </p>
         </div>
-        <form method="get" className="flex items-center gap-2">
-          <label htmlFor="sort" className="text-sm font-semibold">সাজান:</label>
-          <select id="sort" name="sort" defaultValue={sort || ""} className="field !w-auto !py-2">
-            {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-          <button type="submit" className="bg-leaf text-white font-bold px-4 py-2 rounded-full hover:bg-deep">দেখুন</button>
-        </form>
+        <CategorySort sort={sort} />
       </div>
       {products.length === 0 ? (
-        <p className="text-center text-gray-500 py-16">এই ক্যাটাগরিতে এখনো পণ্য নেই।</p>
+        <p className="text-center text-gray-500 py-16"><T k="category.empty" /></p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
           {products.map((p) => <ProductCard key={p._id} product={p} />)}

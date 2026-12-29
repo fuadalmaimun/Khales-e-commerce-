@@ -4,24 +4,32 @@ import Crud from "@/components/admin/Crud";
 export default function BannersClient() {
   return (
     <Crud
-      title="🖼️ ব্যানার ব্যবস্থাপনা"
+      title="Banners"
+      subtitle="Home page slider images and promo popup offers."
+      itemName="banner"
       apiPath="/admin/banners"
       dataKey="banners"
       columns={[
-        { key: "image", label: "ব্যানার" },
-        { key: "title", label: "শিরোনাম" },
-        { key: "link", label: "লিংক" },
-        { key: "sortOrder", label: "ক্রম" },
-        { key: "showInPopup", label: "পপআপে" },
-        { key: "isActive", label: "সক্রিয়" },
+        { key: "image", label: "Banner" },
+        { key: "title", label: "Title" },
+        { key: "link", label: "Link" },
+        { key: "sortOrder", label: "Order" },
+        { key: "showInPopup", label: "In Popup" },
+        { key: "isActive", label: "Active" },
       ]}
       fields={[
-        { key: "title", label: "শিরোনাম", placeholder: "খাঁটি সরিষার তেল অফার" },
-        { key: "image", label: "ছবির URL", required: true, placeholder: "/images/cover.jpg বা https://…" },
-        { key: "link", label: "ক্লিক করলে যাবে", placeholder: "/category/mustard-oil" },
-        { key: "sortOrder", label: "দেখানোর ক্রম (ছোট সংখ্যা আগে)", type: "number", placeholder: "1" },
-        { key: "showInPopup", label: "প্রোমো পপআপে দেখান", type: "checkbox" },
-        { key: "isActive", label: "সক্রিয় রাখুন", type: "checkbox" },
+        { key: "title", label: "Title", placeholder: "খাঁটি সরিষার তেল অফার" },
+        { key: "image", label: "Image URL", required: true, placeholder: "/images/cover.jpg or https://…" },
+        { key: "link", label: "Click goes to", placeholder: "/category/mustard-oil" },
+        {
+          key: "sortOrder",
+          label: "Show order",
+          type: "number",
+          placeholder: "1",
+          help: "Smaller number shows first.",
+        },
+        { key: "showInPopup", label: "Show in promo popup", type: "checkbox" },
+        { key: "isActive", label: "Keep this banner active", type: "checkbox" },
       ]}
     />
   );

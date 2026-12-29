@@ -1,37 +1,106 @@
 "use client";
 import { useEffect, useState } from "react";
+import {
+  Globe,
+  KeyRound,
+  Save,
+  Smartphone,
+  Store,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  Notice,
+  PageHeader,
+  adminBtn,
+  adminInput,
+  adminLabel,
+} from "@/components/admin/ui";
 import PasswordField from "@/components/PasswordField";
 import { apiFetch } from "@/lib/api";
 import { fallbackSettings } from "@/lib/data";
 import type { Settings } from "@/lib/types";
 
-const fields: { key: string; label: string; type?: string; placeholder?: string }[] = [
-  { key: "shopName", label: "দোকানের নাম (বাংলা)", placeholder: "খালেস প্রোডাক্ট" },
-  { key: "shopNameEn", label: "দোকানের নাম (English)", placeholder: "Khales Product" },
-  { key: "phone", label: "ফোন নম্বর", placeholder: "01324-197067" },
-  { key: "whatsapp", label: "WhatsApp নম্বর (দেশের কোডসহ)", placeholder: "8801324197067" },
-  { key: "email", label: "ইমেইল", placeholder: "khalesproduct@gmail.com" },
-  { key: "address", label: "ঠিকানা", placeholder: "পূর্ব রশিদাবাদ, কিশোরগঞ্জ" },
-  { key: "manufacturer", label: "প্রস্তুতকারক", placeholder: "Al-Hadi Group" },
-  { key: "tagline", label: "ট্যাগলাইন", placeholder: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা" },
-  { key: "facebook", label: "Facebook Page লিংক", placeholder: "https://www.facebook.com/..." },
-  { key: "instagram", label: "Instagram লিংক", placeholder: "https://www.instagram.com/..." },
-  { key: "youtube", label: "YouTube লিংক", placeholder: "https://www.youtube.com/..." },
-  { key: "appOfferTitle", label: "অ্যাপ অফার — শিরোনাম (শুধু অ্যাপে দেখাবে)", placeholder: "📱 অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
-  { key: "appOfferText", label: "অ্যাপ অফার — লেখা", placeholder: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
-  { key: "appOfferCoupon", label: "অ্যাপ অফার — কুপন কোড", placeholder: "KHALES10" },
-  { key: "deliveryDhaka", label: "ডেলিভারি চার্জ — ঢাকার ভিতরে (৳)", type: "number" },
-  { key: "deliveryOutside", label: "ডেলিভারি চার্জ — ঢাকার বাইরে (৳)", type: "number" },
-  { key: "freeDeliveryAbove", label: "ফ্রি ডেলিভারি — এই টাকার উপরে অর্ডারে (৳)", type: "number" },
-  { key: "popupEnabled", label: "প্রোমো পপআপ চালু রাখুন", type: "checkbox" },
+// Same field keys and save payload as before — only grouped and
+// relabelled in easy English.
+interface SettingField {
+  key: string;
+  label: string;
+  type?: string;
+  placeholder?: string;
+  help?: string;
+}
+
+const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingField[] }[] = [
+  {
+    title: "Shop Info",
+    icon: Store,
+    fields: [
+      { key: "shopName", label: "Shop name (Bangla)", placeholder: "খালেস প্রোডাক্ট" },
+      { key: "shopNameEn", label: "Shop name (English)", placeholder: "Khales Product" },
+      { key: "manufacturer", label: "Manufacturer", placeholder: "Al-Hadi Group" },
+      {
+        key: "tagline",
+        label: "Tagline",
+        placeholder: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
+      },
+    ],
+  },
+  {
+    title: "Contact & Social Links",
+    icon: Globe,
+    note: "Changing the WhatsApp number also updates the floating WhatsApp button on the website.",
+    fields: [
+      { key: "phone", label: "Phone number", placeholder: "01324-197067" },
+      {
+        key: "whatsapp",
+        label: "WhatsApp number (with country code)",
+        placeholder: "8801324197067",
+      },
+      { key: "email", label: "Email", placeholder: "khalesproduct@gmail.com" },
+      { key: "address", label: "Address", placeholder: "পূর্ব রশিদাবাদ, কিশোরগঞ্জ" },
+      { key: "facebook", label: "Facebook Page link", placeholder: "https://www.facebook.com/..." },
+      { key: "instagram", label: "Instagram link", placeholder: "https://www.instagram.com/..." },
+      { key: "youtube", label: "YouTube link", placeholder: "https://www.youtube.com/..." },
+    ],
+  },
+  {
+    title: "App Offer",
+    icon: Smartphone,
+    note: "This offer shows only inside the app.",
+    fields: [
+      { key: "appOfferTitle", label: "App offer title", placeholder: "অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
+      { key: "appOfferText", label: "App offer text", placeholder: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
+      { key: "appOfferCoupon", label: "App offer coupon code", placeholder: "KHALES10" },
+    ],
+  },
+  {
+    title: "Delivery & Popup",
+    icon: Truck,
+    note: "Turning the promo popup off stops the offer popup when visitors open the site. Choose which banners go in the popup from the Banners page.",
+    fields: [
+      { key: "deliveryDhaka", label: "Delivery charge — inside Dhaka (৳)", type: "number" },
+      { key: "deliveryOutside", label: "Delivery charge — outside Dhaka (৳)", type: "number" },
+      {
+        key: "freeDeliveryAbove",
+        label: "Free delivery on orders above (৳)",
+        type: "number",
+      },
+      { key: "popupEnabled", label: "Promo popup", type: "checkbox" },
+    ],
+  },
 ];
+
+const fields = groups.flatMap((g) => g.fields);
 
 export default function SettingsClient() {
   const [form, setForm] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [msgTone, setMsgTone] = useState<"success" | "error">("success");
   const [busy, setBusy] = useState(false);
   const [acc, setAcc] = useState({ currentPassword: "", newEmail: "", newPassword: "" });
   const [accMsg, setAccMsg] = useState("");
+  const [accMsgTone, setAccMsgTone] = useState<"success" | "error">("success");
   const [accBusy, setAccBusy] = useState(false);
 
   useEffect(() => {
@@ -44,13 +113,18 @@ export default function SettingsClient() {
     };
     apply(fallbackSettings);
     apiFetch<{ settings: Settings }>("/settings")
-      .then((d) => { if (d.settings) apply({ ...fallbackSettings, ...d.settings }); })
-      .catch(() => { /* keep fallback values */ });
+      .then((d) => {
+        if (d.settings) apply({ ...fallbackSettings, ...d.settings });
+      })
+      .catch(() => {
+        /* keep fallback values */
+      });
   }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setMsg("");
+    setBusy(true);
+    setMsg("");
     try {
       await apiFetch("/admin/settings", {
         method: "PUT",
@@ -62,73 +136,156 @@ export default function SettingsClient() {
           popupEnabled: form.popupEnabled !== "false",
         }),
       });
-      setMsg("✅ সেটিংস সংরক্ষণ হয়েছে। WhatsApp বাটনসহ পুরো সাইটে নতুন তথ্য দেখাবে।");
+      setMsgTone("success");
+      setMsg("Settings saved. The whole website now shows the new information.");
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "সংরক্ষণ করা যায়নি।");
-    } finally { setBusy(false); }
+      setMsgTone("error");
+      setMsg(err instanceof Error ? err.message : "Could not save settings.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitAccount(e: React.FormEvent) {
-    e.preventDefault(); setAccMsg(""); setAccBusy(true);
+    e.preventDefault();
+    setAccMsg("");
+    setAccBusy(true);
     try {
       await apiFetch("/admin/account", { method: "PUT", body: JSON.stringify(acc) });
       setAcc({ currentPassword: "", newEmail: "", newPassword: "" });
-      setAccMsg("✅ Admin account আপডেট হয়েছে। নতুন email/password দিয়ে আবার login করুন।");
-    } catch (err) { setAccMsg(err instanceof Error ? err.message : "আপডেট করা যায়নি।"); }
-    finally { setAccBusy(false); }
+      setAccMsgTone("success");
+      setAccMsg("Admin account updated. Log in again with the new email / password.");
+    } catch (err) {
+      setAccMsgTone("error");
+      setAccMsg(err instanceof Error ? err.message : "Could not update the admin account.");
+    } finally {
+      setAccBusy(false);
+    }
   }
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-deep mb-4">⚙️ সাইট সেটিংস</h1>
-      {msg && <p className="mb-4 bg-mint text-deep font-semibold rounded-xl px-4 py-2.5">{msg}</p>}
-      <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-5">
-        <div className="grid sm:grid-cols-2 gap-4">
-          {fields.map((f) => (
-            <div key={f.key}>
-              <label className="label" htmlFor={`s-${f.key}`}>{f.label}</label>
-              {f.type === "checkbox" ? (
-                <label className="flex items-center gap-2 py-2.5 font-semibold">
-                  <input id={`s-${f.key}`} type="checkbox" className="w-5 h-5 accent-[#0a7a3d]"
-                    checked={form[f.key] !== "false"}
-                    onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: String(e.target.checked) }))} />
-                  {form[f.key] !== "false" ? "চালু আছে" : "বন্ধ আছে"}
-                </label>
-              ) : (
-                <input id={`s-${f.key}`} type={f.type || "text"} className="field" placeholder={f.placeholder}
-                  value={form[f.key] ?? ""}
-                  onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))} />
-              )}
+      <PageHeader
+        title="Settings"
+        subtitle="Shop information, delivery charges, app offer and your admin account."
+      />
+      {msg && <Notice tone={msgTone}>{msg}</Notice>}
+
+      <form onSubmit={submit} className="space-y-5">
+        {groups.map((group) => (
+          <section
+            key={group.title}
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold text-slate-900">
+              <span className="rounded-lg bg-slate-100 p-1.5 text-slate-600">
+                <group.icon className="h-5 w-5" aria-hidden />
+              </span>
+              {group.title}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {group.fields.map((f) => (
+                <div key={f.key}>
+                  <label className={adminLabel} htmlFor={`s-${f.key}`}>
+                    {f.label}
+                  </label>
+                  {f.type === "checkbox" ? (
+                    <label className="flex cursor-pointer items-center gap-2.5 py-2.5 font-semibold text-slate-700">
+                      <input
+                        id={`s-${f.key}`}
+                        type="checkbox"
+                        className="h-5 w-5 accent-slate-900"
+                        checked={form[f.key] !== "false"}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, [f.key]: String(e.target.checked) }))
+                        }
+                      />
+                      {form[f.key] !== "false" ? "On — popup is showing" : "Off — popup is hidden"}
+                    </label>
+                  ) : (
+                    <input
+                      id={`s-${f.key}`}
+                      type={f.type || "text"}
+                      className={adminInput}
+                      placeholder={f.placeholder}
+                      value={form[f.key] ?? ""}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, [f.key]: e.target.value }))
+                      }
+                    />
+                  )}
+                  {f.help && <p className="mt-1 text-xs text-slate-400">{f.help}</p>}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <p className="text-sm text-gray-500 mt-3">
-          💬 WhatsApp নম্বর বদলালে সাইটের ভাসমান WhatsApp বাটনেও নতুন নম্বর কাজ করবে।
-          প্রোমো পপআপ বন্ধ করলে সাইটে ঢুকলে আর অফার পপআপ দেখাবে না (কোন ব্যানার পপআপে যাবে তা ব্যানার পেজ থেকে ঠিক করুন)।
-        </p>
-        <button disabled={busy} className="btn-primary mt-4">{busy ? "সংরক্ষণ হচ্ছে…" : "সংরক্ষণ করুন"}</button>
+            {group.note && <p className="mt-3 text-sm text-slate-500">{group.note}</p>}
+          </section>
+        ))}
+        <button disabled={busy} className={adminBtn}>
+          <Save className="h-4 w-4" aria-hidden />
+          {busy ? "Saving…" : "Save settings"}
+        </button>
       </form>
 
-      <form onSubmit={submitAccount} className="bg-white border border-mint rounded-2xl p-5 mt-6">
-        <h2 className="text-xl font-extrabold text-deep mb-1">🔐 Admin Account — Email / Password বদলান</h2>
-        <p className="text-sm text-gray-500 mb-4">বর্তমান password দিতে হবে। নতুন email বা password যেটা বদলাতে চান শুধু সেটা লিখুন।</p>
-        {accMsg && <p className="mb-4 bg-mint text-deep font-semibold rounded-xl px-4 py-2.5">{accMsg}</p>}
-        <div className="grid sm:grid-cols-3 gap-4">
-          <div><label className="label" htmlFor="acc-current-password">বর্তমান Password *</label>
-            <PasswordField id="acc-current-password" required autoComplete="current-password"
+      <form
+        onSubmit={submitAccount}
+        className="mt-6 rounded-xl border border-slate-300 bg-white p-5 shadow-sm"
+      >
+        <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
+          <span className="rounded-lg bg-slate-900 p-1.5 text-amber-400">
+            <KeyRound className="h-5 w-5" aria-hidden />
+          </span>
+          Admin Account — Change Email / Password
+        </h2>
+        <p className="mb-4 mt-2 text-sm text-slate-500">
+          Enter your current password. Fill only the new email or new password you want to
+          change.
+        </p>
+        {accMsg && <Notice tone={accMsgTone}>{accMsg}</Notice>}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label className={adminLabel} htmlFor="acc-current-password">
+              Current password *
+            </label>
+            <PasswordField
+              id="acc-current-password"
+              required
+              autoComplete="current-password"
               value={acc.currentPassword}
-              onChange={(v) => setAcc({ ...acc, currentPassword: v })} /></div>
-          <div><label className="label" htmlFor="acc-new-email">নতুন Email</label>
-            <input id="acc-new-email" type="email" autoComplete="email" className="field" placeholder="khales12@gmail.com" value={acc.newEmail}
-              onChange={(e) => setAcc({ ...acc, newEmail: e.target.value })} /></div>
-          <div><label className="label" htmlFor="acc-new-password">নতুন Password</label>
-            <PasswordField id="acc-new-password" minLength={8} autoComplete="new-password"
-              placeholder="কমপক্ষে ৮ অক্ষর"
+              onChange={(v) => setAcc({ ...acc, currentPassword: v })}
+            />
+          </div>
+          <div>
+            <label className={adminLabel} htmlFor="acc-new-email">
+              New email
+            </label>
+            <input
+              id="acc-new-email"
+              type="email"
+              autoComplete="email"
+              className={adminInput}
+              placeholder="khales12@gmail.com"
+              value={acc.newEmail}
+              onChange={(e) => setAcc({ ...acc, newEmail: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={adminLabel} htmlFor="acc-new-password">
+              New password
+            </label>
+            <PasswordField
+              id="acc-new-password"
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
               value={acc.newPassword}
-              onChange={(v) => setAcc({ ...acc, newPassword: v })} /></div>
+              onChange={(v) => setAcc({ ...acc, newPassword: v })}
+            />
+          </div>
         </div>
-        <button disabled={accBusy} className="btn-primary mt-4">
-          {accBusy ? "আপডেট হচ্ছে…" : "Account আপডেট করুন"}
+        <button disabled={accBusy} className={`${adminBtn} mt-5`}>
+          <KeyRound className="h-4 w-4" aria-hidden />
+          {accBusy ? "Updating…" : "Update admin account"}
         </button>
       </form>
     </div>

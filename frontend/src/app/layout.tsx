@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingCartTab from "@/components/FloatingCartTab";
 import Footer from "@/components/Footer";
@@ -10,6 +11,7 @@ import PwaManager from "@/components/PwaManager";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { SHOP, SITE_URL } from "@/lib/data";
 import "./globals.css";
 
@@ -55,8 +57,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="bn">
+    <html lang="bn" suppressHydrationWarning>
       <body className="font-sans antialiased pb-[4.75rem] md:pb-0">
+        {/* Apply the saved language (lang/dir) before first paint so an
+            English/Arabic visitor never sees a Bangla/LTR flash. The page
+            is hidden only until hydration syncs React state (1.5s safety
+            reveal). /admin always stays Bangla/LTR. */}
+        <Script id="khales-lang-init" strategy="beforeInteractive">
+          {`(function(){try{if(location.pathname.indexOf('/admin')===0)return;var l=localStorage.getItem('khales_lang');if(l==='en'||l==='ar'){var d=document.documentElement;d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.dataset.lang=l;d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},1500);}}catch(e){}})();`}
+        </Script>
+        <LanguageProvider>
         <AuthProvider>
           <CartProvider>
             <Header />
@@ -70,6 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <PwaManager />
           </CartProvider>
         </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -1,32 +1,46 @@
 "use client";
 import Crud from "@/components/admin/Crud";
 
+// Field keys match the backend Coupon model (type / value /
+// firstOrderOnly) so create + edit really save to the database.
 export default function CouponsClient() {
   return (
     <Crud
-      title="🎟️ কুপন ব্যবস্থাপনা"
+      title="Coupons"
+      subtitle="Discount codes customers can use at checkout."
+      itemName="coupon"
       apiPath="/admin/coupons"
       dataKey="coupons"
       columns={[
-        { key: "code", label: "কোড" },
-        { key: "discountType", label: "ধরন" },
-        { key: "discountValue", label: "ছাড়" },
-        { key: "minOrder", label: "সর্বনিম্ন অর্ডার" },
-        { key: "isActive", label: "সক্রিয়" },
+        { key: "code", label: "Code" },
+        { key: "type", label: "Type" },
+        { key: "value", label: "Discount" },
+        { key: "minOrder", label: "Min. Order (৳)" },
+        { key: "firstOrderOnly", label: "First Order Only" },
+        { key: "isActive", label: "Active" },
       ]}
       fields={[
-        { key: "code", label: "কুপন কোড", required: true, placeholder: "WELCOME50" },
+        { key: "code", label: "Coupon code", required: true, placeholder: "WELCOME50" },
         {
-          key: "discountType", label: "ছাড়ের ধরন", type: "select", required: true,
+          key: "type",
+          label: "Discount type",
+          type: "select",
+          required: true,
           options: [
-            { value: "percent", label: "শতাংশ (%)" },
-            { value: "flat", label: "নির্দিষ্ট টাকা (৳)" },
+            { value: "percent", label: "Percent (%)" },
+            { value: "fixed", label: "Fixed amount (৳)" },
           ],
         },
-        { key: "discountValue", label: "ছাড়ের পরিমাণ", type: "number", required: true },
-        { key: "minOrder", label: "সর্বনিম্ন অর্ডার (৳)", type: "number" },
-        { key: "expiryDate", label: "মেয়াদ শেষ (তারিখ)", placeholder: "2027-01-31" },
-        { key: "isActive", label: "সক্রিয় রাখুন", type: "checkbox" },
+        {
+          key: "value",
+          label: "Discount amount",
+          type: "number",
+          required: true,
+          help: "Percent type: write 10 for 10% off. Fixed type: write the taka amount.",
+        },
+        { key: "minOrder", label: "Minimum order (৳)", type: "number" },
+        { key: "firstOrderOnly", label: "Only for a customer's first order", type: "checkbox" },
+        { key: "isActive", label: "Keep this coupon active", type: "checkbox" },
       ]}
     />
   );

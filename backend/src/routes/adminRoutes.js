@@ -21,46 +21,180 @@ router.use(protect, adminOnly);
 
 // ---------- Stats ----------
 // GET /api/admin/stats
+// Backward compatible: totalSales, totalOrders, totalProducts,
+// totalCustomers, recentOrders and salesByDay keep their old meaning.
+// Extra fields power the redesigned overview dashboard. Sales/revenue
+// always exclude cancelled orders. "Today" / "this month" use the
+// Asia/Dhaka calendar (UTC+6, no DST).
+const LOW_STOCK_AT = 5;
+
+function dhakaParts(date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (t) => Number(parts.find((p) => p.type === t).value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+// UTC instant of 00:00 Asia/Dhaka on the given Dhaka calendar date.
+function dhakaMidnightUtc(year, month, day) {
+  return new Date(Date.UTC(year, month - 1, day) - 6 * 60 * 60 * 1000);
+}
+
 router.get("/stats", async (req, res, next) => {
   try {
-    const [totalOrders, totalProducts, totalCustomers, recentOrders] =
-      await Promise.all([
-        Order.countDocuments(),
-        Product.countDocuments(),
-        User.countDocuments({ role: "customer" }),
-        Order.find().sort({ createdAt: -1 }).limit(5),
-      ]);
+    const now = new Date();
+    const { year, month, day } = dhakaParts(now);
+    const startOfToday = dhakaMidnightUtc(year, month, day);
+    const startOfMonth = dhakaMidnightUtc(year, month, 1);
+    const sevenDaysAgo = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const notCancelled = { status: { $ne: "cancelled" } };
 
-    const sales = await Order.aggregate([
-      { $match: { status: { $ne: "cancelled" } } },
-      { $group: { _id: null, total: { $sum: "$total" } } },
-    ]);
-    const totalSales = sales.length ? sales[0].total : 0;
+    const salesSince = (from) =>
+      Order.aggregate([
+        { $match: { ...notCancelled, createdAt: { $gte: from } } },
+        { $group: { _id: null, total: { $sum: "$total" }, orders: { $sum: 1 } } },
+      ]).then((r) => (r.length ? r[0] : { total: 0, orders: 0 }));
 
-    // Sales per day for the last 7 days.
-    const since = new Date();
-    since.setDate(since.getDate() - 6);
-    since.setHours(0, 0, 0, 0);
-    const byDay = await Order.aggregate([
-      { $match: { status: { $ne: "cancelled" }, createdAt: { $gte: since } } },
-      {
-        $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          total: { $sum: "$total" },
-          orders: { $sum: 1 },
+    const [
+      totalOrders,
+      totalProducts,
+      totalCustomers,
+      totalCategories,
+      totalBanners,
+      totalCoupons,
+      activeCoupons,
+      recentOrders,
+      recentCustomerDocs,
+      lowStock,
+      lowStockCount,
+      outOfStockCount,
+      categories,
+      productCounts,
+      statusCounts,
+      allSales,
+      todaySales,
+      monthSales,
+      ordersToday,
+      ordersThisMonth,
+      byDay,
+    ] = await Promise.all([
+      Order.countDocuments(),
+      Product.countDocuments(),
+      User.countDocuments({ role: "customer" }),
+      Category.countDocuments(),
+      Banner.countDocuments(),
+      Coupon.countDocuments(),
+      Coupon.countDocuments({ isActive: true }),
+      Order.find().sort({ createdAt: -1 }).limit(5),
+      User.find({ role: "customer" }).sort({ createdAt: -1 }).limit(5),
+      Product.find({ stock: { $lte: LOW_STOCK_AT } })
+        .sort({ stock: 1, name: 1 })
+        .limit(10)
+        .select("name nameEn slug category stock price image"),
+      Product.countDocuments({ stock: { $lte: LOW_STOCK_AT } }),
+      Product.countDocuments({ stock: { $lte: 0 } }),
+      Category.find().sort({ sortOrder: 1, createdAt: 1 }).select("name nameEn slug"),
+      Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
+      Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+      salesSince(new Date(0)),
+      salesSince(startOfToday),
+      salesSince(startOfMonth),
+      Order.countDocuments({ createdAt: { $gte: startOfToday } }),
+      Order.countDocuments({ createdAt: { $gte: startOfMonth } }),
+      Order.aggregate([
+        { $match: { ...notCancelled, createdAt: { $gte: sevenDaysAgo } } },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: "$createdAt",
+                timezone: "Asia/Dhaka",
+              },
+            },
+            total: { $sum: "$total" },
+            orders: { $sum: 1 },
+          },
         },
-      },
-      { $sort: { _id: 1 } },
+        { $sort: { _id: 1 } },
+      ]),
     ]);
-    const salesByDay = byDay.map((d) => ({ date: d._id, total: d.total, orders: d.orders }));
+
+    const totalSales = allSales.total;
+
+    // Fill in zero-sales days so the chart always shows 7 bars.
+    const byDayMap = new Map(byDay.map((d) => [d._id, d]));
+    const salesByDay = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = dhakaParts(new Date(startOfToday.getTime() - i * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000));
+      const key = `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+      const hit = byDayMap.get(key);
+      salesByDay.push({ date: key, total: hit ? hit.total : 0, orders: hit ? hit.orders : 0 });
+    }
+
+    const ordersByStatus = {
+      pending: 0,
+      confirmed: 0,
+      shipped: 0,
+      delivered: 0,
+      cancelled: 0,
+    };
+    for (const s of statusCounts) {
+      if (s._id in ordersByStatus) ordersByStatus[s._id] = s.count;
+    }
+
+    // Per-category product counts: every category (even with 0
+    // products), plus any product category slug with no category row.
+    const countBySlug = new Map(productCounts.map((c) => [c._id, c.count]));
+    const productsByCategory = categories.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      nameEn: c.nameEn || "",
+      count: countBySlug.get(c.slug) || 0,
+    }));
+    const knownSlugs = new Set(categories.map((c) => c.slug));
+    for (const c of productCounts) {
+      if (c._id && !knownSlugs.has(c._id)) {
+        productsByCategory.push({ slug: c._id, name: c._id, nameEn: "", count: c.count });
+      }
+    }
+
+    const recentCustomers = recentCustomerDocs.map((u) => ({
+      ...publicUser(u),
+      createdAt: u.createdAt,
+    }));
 
     res.json({
+      // Original fields (unchanged meaning).
       totalSales,
       totalOrders,
       totalProducts,
       totalCustomers,
       recentOrders,
       salesByDay,
+      // Added for the overview dashboard.
+      totalRevenue: totalSales,
+      salesToday: todaySales.total,
+      salesThisMonth: monthSales.total,
+      ordersToday,
+      ordersThisMonth,
+      avgOrderValue: allSales.orders ? Math.round(totalSales / allSales.orders) : 0,
+      pendingOrders: ordersByStatus.pending,
+      ordersByStatus,
+      totalCategories,
+      totalBanners,
+      totalCoupons,
+      activeCoupons,
+      productsByCategory,
+      lowStock,
+      lowStockCount,
+      outOfStockCount,
+      lowStockThreshold: LOW_STOCK_AT,
+      recentCustomers,
     });
   } catch (err) {
     next(err);

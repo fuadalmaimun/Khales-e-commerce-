@@ -81,4 +81,5 @@ export const fallbackProducts: Product[] = [
 export const categoryName = (slug: string) =>
   fallbackCategories.find((c) => c.slug === slug)?.name || slug;
 
-export const taka = (n: number) => `৳${Number(n || 0).toLocaleString("en-IN")}`;
+// Bidi-isolated so prices (৳1,500) stay readable inside Arabic RTL text.
+export const taka = (n: number) => `\u2066৳${Number(n || 0).toLocaleString("en-IN")}\u2069`;

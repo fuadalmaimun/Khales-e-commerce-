@@ -36,3 +36,15 @@ img { max-width: 100%; }
   h1 { font-size: 1.55rem !important; line-height: 1.25 !important; overflow-wrap: break-word; }
   h2 { overflow-wrap: break-word; }
 }
+
+/* --- i18n / Arabic RTL --- */
+html[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Hind Siliguri", system-ui, sans-serif;
+}
+/* Phone/email/password values are always LTR, even in an RTL form. */
+html[dir="rtl"] input[inputmode="tel"],
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="password"] {
+  direction: ltr;
+  text-align: left;
+}

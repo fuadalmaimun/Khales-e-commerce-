@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { T } from "@/components/T";
 import { Suspense } from "react";
 import OrderSuccessClient from "./OrderSuccessClient";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function OrderSuccessPage() {
   return (
-    <Suspense fallback={<p className="text-center py-16 text-gray-500">লোড হচ্ছে…</p>}>
+    <Suspense fallback={<p className="text-center py-16 text-gray-500"><T k="common.loading" /></p>}>
       <OrderSuccessClient />
     </Suspense>
   );

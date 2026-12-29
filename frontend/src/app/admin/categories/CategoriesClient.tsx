@@ -4,20 +4,33 @@ import Crud from "@/components/admin/Crud";
 export default function CategoriesClient() {
   return (
     <Crud
-      title="🗂️ ক্যাটাগরি ব্যবস্থাপনা"
+      title="Categories"
+      subtitle="Product groups shown in the shop menu. New categories appear in the product form at once."
+      itemName="category"
+      itemNamePlural="categories"
       apiPath="/admin/categories"
       dataKey="categories"
       columns={[
-        { key: "name", label: "নাম" },
-        { key: "nameEn", label: "English" },
-        { key: "slug", label: "স্লাগ" },
+        { key: "image", label: "Image" },
+        { key: "name", label: "Name (Bangla)" },
+        { key: "nameEn", label: "Name (English)" },
+        { key: "slug", label: "Slug" },
+        { key: "sortOrder", label: "Order" },
+        { key: "isActive", label: "Active" },
       ]}
       fields={[
-        { key: "name", label: "ক্যাটাগরির নাম (বাংলা)", required: true, placeholder: "সরিষার তেল" },
-        { key: "nameEn", label: "নাম (English)", placeholder: "Mustard Oil" },
-        { key: "slug", label: "স্লাগ (URL)", required: true, placeholder: "mustard-oil" },
-        { key: "description", label: "বিবরণ", type: "textarea" },
-        { key: "image", label: "ছবির URL", placeholder: "https://…" },
+        { key: "name", label: "Category name (Bangla)", required: true, placeholder: "সরিষার তেল" },
+        { key: "nameEn", label: "Category name (English)", placeholder: "Mustard Oil" },
+        { key: "slug", label: "Slug (URL)", required: true, placeholder: "mustard-oil" },
+        { key: "image", label: "Image URL", placeholder: "https://…" },
+        {
+          key: "sortOrder",
+          label: "Show order",
+          type: "number",
+          placeholder: "1",
+          help: "Smaller number shows first.",
+        },
+        { key: "isActive", label: "Keep this category active", type: "checkbox" },
       ]}
     />
   );

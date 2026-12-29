@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
 import {
   authClient,
@@ -65,6 +66,7 @@ async function withProfile(user: User): Promise<User> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [user, setUserState] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -124,11 +126,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await authClient.signIn.email({ email, password });
     if (error) {
       throw new Error(
-        authErrorMessage(error, "লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড ঠিক আছে কিনা দেখুন।"),
+        authErrorMessage(error, t("auth.loginFailedDetail")),
       );
     }
     if (!data?.user) {
-      throw new Error("লগইন করা যায়নি। আবার চেষ্টা করুন।");
+      throw new Error(t("auth.loginFailed"));
     }
     const merged = await withProfile(normalizeUser(data.user));
     save(merged);
@@ -149,11 +151,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) {
       throw new Error(
-        authErrorMessage(error, "অ্যাকাউন্ট খোলা যায়নি। তথ্যগুলো ঠিক করে আবার চেষ্টা করুন।"),
+        authErrorMessage(error, t("auth.registerFailedDetail")),
       );
     }
     if (!result?.user) {
-      throw new Error("অ্যাকাউন্ট খোলা যায়নি। আবার চেষ্টা করুন।");
+      throw new Error(t("auth.registerFailed"));
     }
     const merged = await withProfile(normalizeUser(result.user));
     save(merged);
