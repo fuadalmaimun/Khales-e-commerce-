@@ -402,6 +402,8 @@ router.put("/settings", async (req, res, next) => {
       "facebook", "instagram", "youtube",
       "deliveryDhaka", "deliveryOutside", "freeDeliveryAbove",
       "popupEnabled", "appOfferTitle", "appOfferText", "appOfferCoupon",
+      "heroEnabled", "wideBannerEnabled", "appOfferEnabled",
+      "topOfferEnabled", "topOfferText", "topOfferLink",
     ];
     for (const field of fields) {
       if (req.body[field] !== undefined) settings[field] = req.body[field];
@@ -410,6 +412,10 @@ router.put("/settings", async (req, res, next) => {
     settings.deliveryOutside = Number(settings.deliveryOutside) || 0;
     settings.freeDeliveryAbove = Number(settings.freeDeliveryAbove) || 0;
     settings.popupEnabled = settings.popupEnabled !== false;
+    settings.heroEnabled = settings.heroEnabled !== false;
+    settings.wideBannerEnabled = settings.wideBannerEnabled !== false;
+    settings.appOfferEnabled = settings.appOfferEnabled !== false;
+    settings.topOfferEnabled = settings.topOfferEnabled !== false;
     await settings.save();
     res.json({ settings });
   } catch (err) {

@@ -18,6 +18,13 @@ const settingsSchema = new mongoose.Schema(
     deliveryOutside: { type: Number, default: 130 },
     freeDeliveryAbove: { type: Number, default: 2000 },
     popupEnabled: { type: Boolean, default: true },
+    // Ads / Banners placement switches (admin dashboard).
+    heroEnabled: { type: Boolean, default: true },
+    wideBannerEnabled: { type: Boolean, default: true },
+    appOfferEnabled: { type: Boolean, default: true },
+    topOfferEnabled: { type: Boolean, default: true },
+    topOfferText: { type: String, default: "" },
+    topOfferLink: { type: String, default: "" },
     appOfferTitle: { type: String, default: "📱 অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
     appOfferText: { type: String, default: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
     appOfferCoupon: { type: String, default: "KHALES10" },

@@ -4,6 +4,7 @@ import {
   Globe,
   KeyRound,
   Save,
+  Megaphone,
   Smartphone,
   Store,
   Truck,
@@ -65,6 +66,19 @@ const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingF
     ],
   },
   {
+    title: "Ads / Banners Control",
+    icon: Megaphone,
+    note: "Turn each ad place on or off. Banner images, order and links are managed from the Ads / Banners page.",
+    fields: [
+      { key: "topOfferEnabled", label: "Top offer bar", type: "checkbox" },
+      { key: "topOfferText", label: "Top offer bar text", placeholder: "সারাদেশে ক্যাশ অন ডেলিভারি — অর্ডার করুন" },
+      { key: "topOfferLink", label: "Top offer bar link", placeholder: "/category/combo" },
+      { key: "heroEnabled", label: "Hero slider (home top banners)", type: "checkbox" },
+      { key: "wideBannerEnabled", label: "Wide offer banner (home middle)", type: "checkbox" },
+      { key: "appOfferEnabled", label: "App offer (inside app only)", type: "checkbox" },
+    ],
+  },
+  {
     title: "App Offer",
     icon: Smartphone,
     note: "This offer shows only inside the app.",
@@ -75,9 +89,9 @@ const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingF
     ],
   },
   {
-    title: "Delivery & Popup",
+    title: "Delivery",
     icon: Truck,
-    note: "Turning the promo popup off stops the offer popup when visitors open the site. Choose which banners go in the popup from the Banners page.",
+    note: "Delivery charges shown at checkout.",
     fields: [
       { key: "deliveryDhaka", label: "Delivery charge — inside Dhaka (৳)", type: "number" },
       { key: "deliveryOutside", label: "Delivery charge — outside Dhaka (৳)", type: "number" },
@@ -134,6 +148,10 @@ export default function SettingsClient() {
           deliveryOutside: Number(form.deliveryOutside) || 0,
           freeDeliveryAbove: Number(form.freeDeliveryAbove) || 0,
           popupEnabled: form.popupEnabled !== "false",
+          heroEnabled: form.heroEnabled !== "false",
+          wideBannerEnabled: form.wideBannerEnabled !== "false",
+          appOfferEnabled: form.appOfferEnabled !== "false",
+          topOfferEnabled: form.topOfferEnabled !== "false",
         }),
       });
       setMsgTone("success");
@@ -200,7 +218,7 @@ export default function SettingsClient() {
                           setForm((prev) => ({ ...prev, [f.key]: String(e.target.checked) }))
                         }
                       />
-                      {form[f.key] !== "false" ? "On — popup is showing" : "Off — popup is hidden"}
+                      {form[f.key] !== "false" ? "On — showing" : "Off — hidden"}
                     </label>
                   ) : (
                     <input

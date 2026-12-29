@@ -94,6 +94,7 @@ export default function AppOnlyHome() {
 
   return (
     <section aria-label={t("app.offerTitle")} className="max-w-7xl mx-auto px-3 sm:px-4 py-5">
+      {settings.appOfferEnabled !== false && (
       <div className="bg-gradient-to-br from-deep to-leaf text-white rounded-3xl p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg sm:text-2xl font-extrabold flex-1 min-w-[200px] flex items-center gap-2">
@@ -125,6 +126,7 @@ export default function AppOnlyHome() {
         </div>
         <p className="mt-3 text-xs text-mint">{t("app.offlineNote")}</p>
       </div>
+      )}
       {rail(t("app.yourWishlist"), wishlist, Heart)}
       {rail(t("app.recentlyViewed"), recent, History)}
     </section>

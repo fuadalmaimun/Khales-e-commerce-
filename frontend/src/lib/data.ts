@@ -36,6 +36,12 @@ export const fallbackSettings: Settings = {
   youtube: "",
   freeDeliveryAbove: 2000,
   popupEnabled: true,
+  heroEnabled: true,
+  wideBannerEnabled: true,
+  appOfferEnabled: true,
+  topOfferEnabled: true,
+  topOfferText: "",
+  topOfferLink: "",
 };
 
 export const fallbackCategories: Category[] = [
@@ -47,10 +53,10 @@ export const fallbackCategories: Category[] = [
 ];
 
 export const fallbackBanners: Banner[] = [
-  { title: "খালেস প্রোডাক্ট — খাঁটি তেলের সংগ্রহ", image: "/images/banner-oils.jpg", link: "/category/mustard-oil", sortOrder: 1, showInPopup: true },
-  { title: "খালেস প্রোডাক্ট — খাঁটি সরিষার তেল", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, showInPopup: true },
-  { title: "খালেস প্রোডাক্ট — খাঁটি মসলা গুঁড়া", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, showInPopup: true },
-  { title: "খালেস প্রোডাক্ট অফার ব্যানার", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, showInPopup: false },
+  { title: "খালেস প্রোডাক্ট — খাঁটি তেলের সংগ্রহ", image: "/images/banner-oils.jpg", link: "/category/mustard-oil", sortOrder: 1, showInPopup: true, placement: "hero" },
+  { title: "খালেস প্রোডাক্ট — খাঁটি সরিষার তেল", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, showInPopup: true, placement: "hero" },
+  { title: "খালেস প্রোডাক্ট — খাঁটি মসলা গুঁড়া", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, showInPopup: true, placement: "hero" },
+  { title: "খালেস প্রোডাক্ট অফার ব্যানার", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, showInPopup: false, placement: "wide" },
 ];
 
 const oilDesc = "কাঠের ঘানিতে ভাঙানো ১০০% খাঁটি সরিষার তেল। কোনো কেমিক্যাল, রং বা ভেজাল নেই। রান্নায় আসল ঝাঁঝ ও ঘ্রাণ পাবেন।";

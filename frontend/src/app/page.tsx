@@ -31,7 +31,9 @@ export default async function HomePage() {
   const bestSelling = products.filter((p) => p.bestSelling);
   // Older databases may not have the bestSelling flag yet — fall back to featured.
   const topSelling = (bestSelling.length ? bestSelling : products.filter((p) => p.isFeatured)).slice(0, 10);
-  const wide = banners.find((b) => b.image.includes("banner-wide")) || { image: "/images/banner-wide.jpg", title: "খালেস প্রোডাক্ট অফার", link: "/category/combo" };
+  const wide = banners.find((b) => b.placement === "wide") ||
+    banners.find((b) => !b.placement && b.image.includes("banner-wide")) ||
+    { image: "/images/banner-wide.jpg", title: "খালেস প্রোডাক্ট অফার", link: "/category/combo" };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,12 +83,14 @@ export default async function HomePage() {
         </section>
       )}
 
+      {settings.wideBannerEnabled !== false && (
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-4">
         <Link href={wide.link || "/category/combo"}>
           <Image src={wide.image} alt={wide.title || "খালেস প্রোডাক্ট কম্বো অফার ব্যানার"}
             width={1600} height={500} className="w-full h-[200px] sm:h-[300px] lg:h-[380px] rounded-2xl object-contain object-center bg-cream" />
         </Link>
       </section>
+      )}
 
       <RecentlyViewed />
 

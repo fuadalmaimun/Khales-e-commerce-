@@ -6,6 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
 import { fallbackBanners } from "@/lib/data";
 import type { Banner } from "@/lib/types";
+import { useSettings } from "@/lib/useSettings";
 
 // Homepage hero carousel.
 // - Banner size FIXED per breakpoint with object-contain so the WHOLE banner
@@ -16,11 +17,12 @@ import type { Banner } from "@/lib/types";
 //   snap next/prev, live follow while dragging, click suppressed after drag.
 // - Arrows + dots, autoplay 4s, pause on hover/drag, resume after.
 const fallbackSlides = fallbackBanners
-  .filter((b) => !b.image.includes("banner-wide"))
+  .filter((b) => b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide")))
   .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
 export default function HeroCarousel() {
   const { t } = useLanguage();
+  const settings = useSettings();
   const [slides, setSlides] = useState<Banner[]>(fallbackSlides);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -34,7 +36,8 @@ export default function HeroCarousel() {
     apiFetch<{ banners: Banner[] }>("/banners")
       .then((d) => {
         const list = (d.banners || [])
-          .filter((b) => b.image && b.isActive !== false)
+          .filter((b) => b.image && b.isActive !== false &&
+            (b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide"))))
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
         if (list.length) { setSlides(list); setIndex(0); }
       })
@@ -80,6 +83,7 @@ export default function HeroCarousel() {
     pauseThenResume();
   };
 
+  if (settings.heroEnabled === false) return null;
   return (
     <section
       dir="ltr"

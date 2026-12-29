@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BannersClient from "./BannersClient";
 
 export const metadata: Metadata = {
-  title: "Banners | Khales Admin",
+  title: "Ads / Banners | Khales Admin",
   description: "Khales Product admin panel.",
   robots: { index: false, follow: false },
 };

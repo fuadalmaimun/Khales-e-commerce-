@@ -174,7 +174,7 @@ export default function Crud({
     const f: Record<string, string | boolean> = {};
     fields.forEach((field) => {
       const v = row[field.key];
-      f[field.key] = field.type === "checkbox" ? Boolean(v) : v == null ? "" : String(v);
+      f[field.key] = field.type === "checkbox" ? Boolean(v) : v == null || v === "" ? (field.key === "placement" ? "hero" : "") : String(v);
     });
     setForm(f);
     setEditingId(row._id);

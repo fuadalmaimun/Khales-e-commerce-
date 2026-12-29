@@ -245,10 +245,10 @@ const products = [
 ];
 
 const banners = [
-  { title: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1 },
-  { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2 },
-  { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3 },
-  { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4 },
+  { title: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1, placement: "hero", showInPopup: true },
+  { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, placement: "hero", showInPopup: true },
+  { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, placement: "hero", showInPopup: true },
+  { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, placement: "wide", showInPopup: false },
 ];
 
 const coupons = [

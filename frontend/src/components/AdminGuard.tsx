@@ -27,7 +27,7 @@ const links: { href: string; icon: LucideIcon; label: string }[] = [
   { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/admin/products", icon: Package, label: "Products" },
   { href: "/admin/categories", icon: FolderTree, label: "Categories" },
-  { href: "/admin/banners", icon: Images, label: "Banners" },
+  { href: "/admin/banners", icon: Images, label: "Ads / Banners" },
   { href: "/admin/coupons", icon: TicketPercent, label: "Coupons" },
   { href: "/admin/orders", icon: ClipboardList, label: "Orders" },
   { href: "/admin/customers", icon: Users, label: "Customers" },

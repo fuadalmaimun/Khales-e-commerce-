@@ -177,7 +177,7 @@ export default function DashboardClient() {
   }[] = [
     { icon: Package, label: "Products", href: "/admin/products", count: num(stats?.totalProducts), sub: "Add, edit, stock" },
     { icon: FolderTree, label: "Categories", href: "/admin/categories", count: num(stats?.totalCategories), sub: "Product groups" },
-    { icon: Images, label: "Banners", href: "/admin/banners", count: num(stats?.totalBanners), sub: "Home slider & popup" },
+    { icon: Images, label: "Ads / Banners", href: "/admin/banners", count: num(stats?.totalBanners), sub: "Hero, popup & wide ads" },
     { icon: TicketPercent, label: "Coupons", href: "/admin/coupons", count: num(stats?.totalCoupons), sub: `${num(stats?.activeCoupons)} active now` },
     { icon: ClipboardList, label: "Orders", href: "/admin/orders", count: num(stats?.totalOrders), sub: `${num(stats?.pendingOrders)} pending` },
     { icon: Users, label: "Customers", href: "/admin/customers", count: num(stats?.totalCustomers), sub: "Customer list" },

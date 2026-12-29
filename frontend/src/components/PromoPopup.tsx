@@ -52,7 +52,7 @@ export default function PromoPopup() {
       if (!popupEnabled) return;
 
       const active = banners.filter((b) => b.image && b.isActive !== false);
-      const pool = active.filter((b) => b.showInPopup !== false);
+      const pool = active.filter((b) => b.placement === "popup" || b.showInPopup === true);
       const choices = pool.length ? pool : active; // fallback to hero banners
       if (!choices.length) return;
 

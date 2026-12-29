@@ -46,6 +46,8 @@ export interface Banner {
   isActive?: boolean;
   sortOrder?: number;
   showInPopup?: boolean;
+  placement?: "hero" | "popup" | "wide";
+  text?: string;
 }
 
 export interface Settings {
@@ -67,6 +69,12 @@ export interface Settings {
   appOfferTitle?: string;
   appOfferText?: string;
   appOfferCoupon?: string;
+  heroEnabled?: boolean;
+  wideBannerEnabled?: boolean;
+  appOfferEnabled?: boolean;
+  topOfferEnabled?: boolean;
+  topOfferText?: string;
+  topOfferLink?: string;
   [key: string]: unknown;
 }
 
