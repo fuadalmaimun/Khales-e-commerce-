@@ -1,13 +1,44 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { getSessionUser } = require("../auth");
+const { ensureLegacyUser } = require("../authSync");
 
-// Read "Authorization: Bearer <token>" and load the user, if any.
+// Read "Authorization: Bearer <token>" and load the legacy user, if any.
+// Accepts a Better Auth session token (primary) and, as a fallback for
+// tokens issued before Better Auth, a legacy JWT. Either way req.user
+// is the legacy Mongoose user, so existing routes keep working.
 async function loadUser(req) {
   const header = req.headers.authorization || "";
-  if (!header.startsWith("Bearer ")) return null;
-  const token = header.split(" ")[1];
-  const decoded = jwt.verify(token, process.env.JWT_SECRET || "dev-secret-change-me");
-  return User.findById(decoded.id);
+  const hasBearer = header.startsWith("Bearer ");
+  const hasCookie = Boolean(req.headers.cookie);
+  if (!hasBearer && !hasCookie) return null;
+
+  if (hasBearer) {
+    // Cheap local check first: a valid legacy JWT needs no DB session.
+    try {
+      const decoded = jwt.verify(
+        header.slice(7).trim(),
+        process.env.JWT_SECRET || "dev-secret-change-me"
+      );
+      const user = await User.findById(decoded.id);
+      if (user) return user;
+    } catch {
+      /* not a legacy JWT — fall through to Better Auth */
+    }
+  }
+
+  const authUser = await getSessionUser(req);
+  if (!authUser) return null;
+
+  let user = await User.findById(authUser.id);
+  if (!user) user = await User.findOne({ email: String(authUser.email).toLowerCase() });
+  if (!user) {
+    // Better Auth account without a legacy mirror (should not happen —
+    // hooks create it — but self-heal instead of locking the user out).
+    await ensureLegacyUser(authUser);
+    user = await User.findById(authUser.id);
+  }
+  return user;
 }
 
 // Login required.

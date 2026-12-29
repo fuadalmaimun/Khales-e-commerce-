@@ -1,6 +1,6 @@
 # Khales Product — Backend
 
-Node + Express + MongoDB (mongoose), JWT auth, bcryptjs.
+Node + Express + MongoDB (mongoose), Better Auth, bcryptjs.
 
 ## Run locally (no MongoDB install needed)
 
@@ -15,8 +15,8 @@ API base: `http://localhost:5000/api`
 If `MONGODB_URI` in `.env` is empty, the server starts an
 **in-memory MongoDB** and auto-seeds categories, products, banners,
 coupons and settings. Data resets when the server stops — perfect
-for testing. In this memory/dev mode, if `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` are set in `.env`, that admin is created on start.
+for testing. If `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set in
+`.env`, that admin is created on start — in production too.
 
 ## Use a real database
 
@@ -31,15 +31,36 @@ npm run create-admin      # create/promote admin from ADMIN_* in .env
 
 ## Auth
 
-Send the token as `Authorization: Bearer <token>`.
-Roles are exactly `customer` and `admin`.
+Better Auth is mounted at `/api/auth/*` (`sign-up/email`,
+`sign-in/email`, `sign-out`, `get-session`,
+`request-password-reset`, `reset-password`). The session token is
+returned in the `set-auth-token` response header; send it back as
+`Authorization: Bearer <token>`. Roles are exactly `customer` and
+`admin` (role is never settable from sign-up). Minimum password
+length is 8.
+
+Legacy `users` accounts are mirrored into Better Auth automatically
+(same `_id`, same bcrypt hash), so old passwords and order history
+keep working. The old `/api/auth/register` + `/api/auth/login`
+endpoints and old JWTs are still accepted as a fallback.
+
+Forgot-password emails use Resend when `RESEND_API_KEY` is set
+(optional `EMAIL_FROM`); without it, reset requests succeed but no
+email is sent. Test everything locally with `npm run test:auth`
+(in-memory Mongo, never touches a real database).
 
 ## Main endpoints
 
 | Method | Path | Who |
 |---|---|---|
-| POST | `/api/auth/register` | public |
-| POST | `/api/auth/login` | public |
+| POST | `/api/auth/sign-up/email` | public |
+| POST | `/api/auth/sign-in/email` | public |
+| POST | `/api/auth/sign-out` | logged in |
+| GET | `/api/auth/get-session` | logged in |
+| POST | `/api/auth/request-password-reset` | public |
+| POST | `/api/auth/reset-password` | public |
+| POST | `/api/auth/register` | public (legacy) |
+| POST | `/api/auth/login` | public (legacy) |
 | GET | `/api/auth/me` | logged in |
 | PUT | `/api/auth/profile` | logged in |
 | GET | `/api/products?category=&search=&sort=price-asc\|price-desc\|new&page=&limit=` | public |
@@ -55,6 +76,7 @@ Roles are exactly `customer` and `admin`.
 | GET | `/api/admin/orders`, PUT `/api/admin/orders/:id` | admin |
 | GET | `/api/admin/customers` | admin |
 | PUT | `/api/admin/settings` | admin |
+| PUT | `/api/admin/account` | admin |
 
 Order prices, delivery charge and total are always calculated on
 the server; stock is decremented when an order is placed and given

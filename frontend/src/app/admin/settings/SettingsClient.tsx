@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import PasswordField from "@/components/PasswordField";
 import { apiFetch } from "@/lib/api";
 import { fallbackSettings } from "@/lib/data";
 import type { Settings } from "@/lib/types";
@@ -28,6 +29,7 @@ export default function SettingsClient() {
   const [busy, setBusy] = useState(false);
   const [acc, setAcc] = useState({ currentPassword: "", newEmail: "", newPassword: "" });
   const [accMsg, setAccMsg] = useState("");
+  const [accBusy, setAccBusy] = useState(false);
 
   useEffect(() => {
     const apply = (s: Settings) => {
@@ -64,12 +66,13 @@ export default function SettingsClient() {
   }
 
   async function submitAccount(e: React.FormEvent) {
-    e.preventDefault(); setAccMsg("");
+    e.preventDefault(); setAccMsg(""); setAccBusy(true);
     try {
       await apiFetch("/admin/account", { method: "PUT", body: JSON.stringify(acc) });
       setAcc({ currentPassword: "", newEmail: "", newPassword: "" });
       setAccMsg("✅ Admin account আপডেট হয়েছে। নতুন email/password দিয়ে আবার login করুন।");
     } catch (err) { setAccMsg(err instanceof Error ? err.message : "আপডেট করা যায়নি।"); }
+    finally { setAccBusy(false); }
   }
 
   return (
@@ -108,17 +111,22 @@ export default function SettingsClient() {
         <p className="text-sm text-gray-500 mb-4">বর্তমান password দিতে হবে। নতুন email বা password যেটা বদলাতে চান শুধু সেটা লিখুন।</p>
         {accMsg && <p className="mb-4 bg-mint text-deep font-semibold rounded-xl px-4 py-2.5">{accMsg}</p>}
         <div className="grid sm:grid-cols-3 gap-4">
-          <div><label className="label">বর্তমান Password *</label>
-            <input type="password" required className="field" value={acc.currentPassword}
-              onChange={(e) => setAcc({ ...acc, currentPassword: e.target.value })} /></div>
-          <div><label className="label">নতুন Email</label>
-            <input type="email" className="field" placeholder="khales12@gmail.com" value={acc.newEmail}
+          <div><label className="label" htmlFor="acc-current-password">বর্তমান Password *</label>
+            <PasswordField id="acc-current-password" required autoComplete="current-password"
+              value={acc.currentPassword}
+              onChange={(v) => setAcc({ ...acc, currentPassword: v })} /></div>
+          <div><label className="label" htmlFor="acc-new-email">নতুন Email</label>
+            <input id="acc-new-email" type="email" autoComplete="email" className="field" placeholder="khales12@gmail.com" value={acc.newEmail}
               onChange={(e) => setAcc({ ...acc, newEmail: e.target.value })} /></div>
-          <div><label className="label">নতুন Password</label>
-            <input type="password" className="field" value={acc.newPassword}
-              onChange={(e) => setAcc({ ...acc, newPassword: e.target.value })} /></div>
+          <div><label className="label" htmlFor="acc-new-password">নতুন Password</label>
+            <PasswordField id="acc-new-password" minLength={8} autoComplete="new-password"
+              placeholder="কমপক্ষে ৮ অক্ষর"
+              value={acc.newPassword}
+              onChange={(v) => setAcc({ ...acc, newPassword: v })} /></div>
         </div>
-        <button className="btn-primary mt-4">Account আপডেট করুন</button>
+        <button disabled={accBusy} className="btn-primary mt-4">
+          {accBusy ? "আপডেট হচ্ছে…" : "Account আপডেট করুন"}
+        </button>
       </form>
     </div>
   );

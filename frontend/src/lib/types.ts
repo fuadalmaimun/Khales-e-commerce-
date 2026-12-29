@@ -68,7 +68,8 @@ export interface Settings {
 }
 
 export interface User {
-  _id?: string;
+  id?: string; // Better Auth user id
+  _id?: string; // legacy/backend id (kept in sync with `id`)
   name: string;
   email: string;
   phone?: string;

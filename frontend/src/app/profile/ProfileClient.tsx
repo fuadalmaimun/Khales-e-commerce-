@@ -41,7 +41,9 @@ export default function ProfileClient() {
           address: { district: form.district, thana: form.thana, address: form.address },
         }),
       });
-      if (d.user) setUser(d.user);
+      // Merge so fields the profile endpoint may omit (id/role/email)
+      // are not lost from the signed-in user.
+      if (d.user) setUser({ ...user, ...d.user });
       setMsg("✅ প্রোফাইল সংরক্ষণ হয়েছে।");
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "সংরক্ষণ করা যায়নি।");

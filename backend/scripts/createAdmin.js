@@ -1,9 +1,14 @@
-// Create (or promote) an admin user.
+// Create (or promote + reset password of) an admin user, in both the
+// legacy `users` collection and Better Auth.
 // Usage: set MONGODB_URI, ADMIN_EMAIL, ADMIN_PASSWORD in .env, then:
 //   npm run create-admin
+// Note: the server also creates this admin automatically on start
+// (production included) if it does not exist yet. This script is for
+// forcing a password reset.
 require("dotenv").config();
 const mongoose = require("mongoose");
 const User = require("../src/models/User");
+const { ensureAuthUser, updateAuthAccount } = require("../src/authSync");
 
 async function main() {
   if (!process.env.MONGODB_URI) {
@@ -11,7 +16,7 @@ async function main() {
       "MONGODB_URI is not set. The in-memory database disappears when the " +
         "server stops, so for local testing set ADMIN_EMAIL and " +
         "ADMIN_PASSWORD in .env and just start the server — it creates " +
-        "the admin automatically in memory/dev mode."
+        "the admin automatically on start."
     );
     process.exit(1);
   }
@@ -40,6 +45,15 @@ async function main() {
     await admin.save();
     console.log("Admin updated (role + password):", email);
   }
+
+  // Mirror into Better Auth (creates user + credential account if
+  // missing), then force the new password hash in either case.
+  await ensureAuthUser(admin.toObject());
+  await updateAuthAccount(admin._id, { email, passwordHash: admin.password });
+  await mongoose.connection.db
+    .collection("user")
+    .updateOne({ _id: admin._id }, { $set: { role: "admin", updatedAt: new Date() } });
+  console.log("Better Auth admin synced:", email);
 
   await mongoose.disconnect();
 }

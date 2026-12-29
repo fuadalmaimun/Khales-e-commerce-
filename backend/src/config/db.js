@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { seedDatabase, createAdminFromEnv } = require("../seed");
+const { migrateLegacyUsers, ensureAuthIndexes } = require("../authSync");
 
 let memoryServer = null;
 
@@ -7,12 +8,20 @@ let memoryServer = null;
 // - If MONGODB_URI is set, use that database.
 // - If not, start an in-memory MongoDB and auto-seed demo data,
 //   so the shop can be tested instantly with no install.
+//
+// Startup work is parallel/bulk and marker-guarded, so a cold start
+// against a warm database is just a few indexed lookups. The admin
+// from env is created in production too (it previously was not,
+// which is why production admin login always failed).
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
-  const devMode = !uri || process.env.NODE_ENV === "development";
 
   if (uri) {
-    await mongoose.connect(uri, { dbName: "khales" });
+    await mongoose.connect(uri, {
+      dbName: "khales",
+      serverSelectionTimeoutMS: 10000,
+      maxPoolSize: 10,
+    });
     console.log("MongoDB connected (MONGODB_URI).");
   } else {
     const { MongoMemoryServer } = require("mongodb-memory-server");
@@ -21,11 +30,24 @@ async function connectDB() {
     console.log("MongoDB connected (in-memory, data resets on restart).");
   }
 
-  // Seed only if the database is empty.
-  await seedDatabase(false);
+  // Seed (only if empty), mirror legacy users into Better Auth
+  // (one-time, marker-guarded) and make sure auth indexes exist —
+  // all independent, so run them together.
+  await Promise.all([
+    seedDatabase(false),
+    migrateLegacyUsers().catch((err) =>
+      console.error("Better Auth legacy migration failed:", err.message)
+    ),
+    ensureAuthIndexes().catch((err) =>
+      console.error("Better Auth index setup failed:", err.message)
+    ),
+  ]);
 
-  // Dev/memory mode: admin from .env, if provided.
-  if (devMode) await createAdminFromEnv();
+  // Admin from env, every mode. Non-fatal: the shop stays up and the
+  // next cold start retries, but log loudly — admin login needs this.
+  await createAdminFromEnv().catch((err) =>
+    console.error("Admin creation from env failed:", err.message)
+  );
 }
 
 module.exports = { connectDB };

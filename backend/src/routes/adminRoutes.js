@@ -9,6 +9,9 @@ const Settings = require("../models/Settings");
 const { protect, adminOnly } = require("../middleware/auth");
 const { makeSlug, publicUser } = require("../utils/helpers");
 const seedData = require("../seedData");
+const bcrypt = require("bcryptjs");
+const mongoose = require("mongoose");
+const { updateAuthAccount, getCredentialHash } = require("../authSync");
 
 const router = express.Router();
 
@@ -252,23 +255,50 @@ router.put("/account", async (req, res, next) => {
       return res.status(400).json({ message: "Current password is required" });
     }
     const admin = await User.findById(req.user._id).select("+password");
-    if (!admin || !(await admin.matchPassword(currentPassword))) {
+    if (!admin) return res.status(401).json({ message: "Current password is wrong" });
+    // Accept the password if it matches either copy (legacy hash or
+    // Better Auth credential hash — normally they are identical).
+    const legacyMatched = await admin.matchPassword(currentPassword);
+    let passwordOk = legacyMatched;
+    if (!passwordOk) {
+      const credentialHash = await getCredentialHash(admin._id);
+      if (credentialHash) passwordOk = await bcrypt.compare(currentPassword, credentialHash);
+    }
+    if (!passwordOk) {
       return res.status(401).json({ message: "Current password is wrong" });
     }
     if (newEmail && newEmail.toLowerCase() !== admin.email) {
-      const taken = await User.findOne({ email: newEmail.toLowerCase() });
-      if (taken) return res.status(400).json({ message: "Email already in use" });
-      admin.email = newEmail.toLowerCase().trim();
+      const email = newEmail.toLowerCase().trim();
+      const [takenLegacy, takenAuth] = await Promise.all([
+        User.findOne({ email }),
+        mongoose.connection.db.collection("user").findOne({ email }),
+      ]);
+      if (takenLegacy || takenAuth) {
+        return res.status(400).json({ message: "Email already in use" });
+      }
+      admin.email = email;
     }
     if (newPassword) {
-      if (newPassword.length < 6) {
-        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      if (newPassword.length < 8) {
+        return res.status(400).json({ message: "Password must be at least 8 characters" });
       }
       admin.password = newPassword; // hashed by pre-save hook
     }
     if (name) admin.name = name;
     if (phone) admin.phone = phone;
-    await admin.save();
+    await admin.save(); // admin.password is now the (new) bcrypt hash
+
+    // Mirror into Better Auth so sign-in uses the new email/password.
+    // Only push the legacy hash when it is known-good (new password
+    // just hashed, or it matched the current password) — never
+    // overwrite a good credential hash with a stale legacy one.
+    await updateAuthAccount(admin._id, {
+      email: admin.email,
+      name: admin.name,
+      phone: admin.phone,
+      passwordHash: newPassword || legacyMatched ? admin.password : undefined,
+    });
+
     res.json({ user: publicUser(admin), message: "Admin account updated" });
   } catch (err) {
     next(err);

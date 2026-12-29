@@ -1,7 +1,20 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api";
+import {
+  authClient,
+  authErrorMessage,
+  clearAuthStorage,
+  getStoredToken,
+  USER_KEY,
+} from "@/lib/auth-client";
 import type { User } from "@/lib/types";
+
+// Auth is handled by Better Auth (see src/lib/auth-client.ts):
+// sign-in / sign-up / sign-out / session go through the auth client and the
+// bearer token is kept in localStorage (`khales_token`) so apiFetch can send
+// it to the rest of the backend API. The saved address/profile still comes
+// from the existing backend endpoints (`GET /auth/me`, `PUT /auth/profile`).
 
 interface AuthState {
   user: User | null;
@@ -14,52 +27,160 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+type RawUser = {
+  id?: string;
+  _id?: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  role?: string | null;
+  address?: User["address"];
+};
+
+/** Normalise a Better Auth / backend user into the app's User shape. */
+function normalizeUser(raw: RawUser, prev?: User | null): User {
+  return {
+    id: raw.id || raw._id || prev?.id,
+    _id: raw._id || raw.id || prev?._id,
+    name: raw.name || prev?.name || "",
+    email: raw.email || prev?.email || "",
+    phone: raw.phone ?? prev?.phone,
+    role: raw.role ?? prev?.role ?? "customer",
+    address: raw.address ?? prev?.address,
+  };
+}
+
+/**
+ * Merge in the saved profile/address from the existing backend endpoint.
+ * If it is unavailable, the Better Auth user alone is enough to continue.
+ */
+async function withProfile(user: User): Promise<User> {
+  try {
+    const d = await apiFetch<{ user: RawUser }>("/auth/me");
+    if (d.user) return normalizeUser(d.user, user);
+  } catch {
+    /* keep the Better Auth user */
+  }
+  return user;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  function save(u: User) {
+    setUserState(u);
     try {
-      const saved = localStorage.getItem("khales_user");
-      if (saved) setUserState(JSON.parse(saved));
-    } catch { /* ignore */ }
-    setLoading(false);
-    // Refresh from API if a token exists
-    if (localStorage.getItem("khales_token")) {
-      apiFetch<{ user: User }>("/auth/me")
-        .then((d) => { if (d.user) save(d.user); })
-        .catch(() => { /* keep saved user */ });
+      localStorage.setItem(USER_KEY, JSON.stringify(u));
+    } catch {
+      /* ignore */
     }
+  }
+
+  // Restore the session on first load.
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      let saved: User | null = null;
+      try {
+        const raw = localStorage.getItem(USER_KEY);
+        if (raw) saved = JSON.parse(raw) as User;
+      } catch {
+        /* ignore */
+      }
+      if (saved && !cancelled) setUserState(saved);
+
+      if (!getStoredToken()) {
+        // A saved user without a token is not a valid session.
+        if (saved) {
+          clearAuthStorage();
+          if (!cancelled) setUserState(null);
+        }
+        if (!cancelled) setLoading(false);
+        return;
+      }
+
+      try {
+        const { data, error } = await authClient.getSession();
+        if (cancelled) return;
+        if (data?.user) {
+          const merged = await withProfile(normalizeUser(data.user, saved));
+          if (!cancelled) save(merged);
+        } else if (!error || error.status === 401 || error.status === 403) {
+          // Session is gone/expired — sign out locally.
+          clearAuthStorage();
+          if (!cancelled) setUserState(null);
+        }
+        // Any other error (network/server): keep the saved user for now.
+      } catch {
+        /* keep the saved user */
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function save(u: User) {
-    setUserState(u);
-    localStorage.setItem("khales_user", JSON.stringify(u));
+  async function login(email: string, password: string): Promise<User> {
+    const { data, error } = await authClient.signIn.email({ email, password });
+    if (error) {
+      throw new Error(
+        authErrorMessage(error, "লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড ঠিক আছে কিনা দেখুন।"),
+      );
+    }
+    if (!data?.user) {
+      throw new Error("লগইন করা যায়নি। আবার চেষ্টা করুন।");
+    }
+    const merged = await withProfile(normalizeUser(data.user));
+    save(merged);
+    return merged;
   }
 
-  async function login(email: string, password: string) {
-    const d = await apiFetch<{ token: string; user: User }>("/auth/login", {
-      method: "POST", body: JSON.stringify({ email, password }),
+  async function register(data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Promise<User> {
+    const { data: result, error } = await authClient.signUp.email({
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      phone: data.phone,
     });
-    localStorage.setItem("khales_token", d.token);
-    save(d.user);
-    return d.user;
-  }
-
-  async function register(data: { name: string; email: string; phone: string; password: string }) {
-    const d = await apiFetch<{ token: string; user: User }>("/auth/register", {
-      method: "POST", body: JSON.stringify(data),
-    });
-    localStorage.setItem("khales_token", d.token);
-    save(d.user);
-    return d.user;
+    if (error) {
+      throw new Error(
+        authErrorMessage(error, "অ্যাকাউন্ট খোলা যায়নি। তথ্যগুলো ঠিক করে আবার চেষ্টা করুন।"),
+      );
+    }
+    if (!result?.user) {
+      throw new Error("অ্যাকাউন্ট খোলা যায়নি। আবার চেষ্টা করুন।");
+    }
+    const merged = await withProfile(normalizeUser(result.user));
+    save(merged);
+    return merged;
   }
 
   function logout() {
-    localStorage.removeItem("khales_token");
-    localStorage.removeItem("khales_user");
+    const tokenAtLogout = getStoredToken();
     setUserState(null);
+    // Tell the server to end the session (needs the token, so clear storage
+    // only after the request settles), but never block the UI on it.
+    void (async () => {
+      try {
+        await authClient.signOut();
+      } catch {
+        /* local sign-out below still applies */
+      } finally {
+        // Do not wipe a newer login that happened in the meantime.
+        if (getStoredToken() === tokenAtLogout) clearAuthStorage();
+      }
+    })();
   }
 
   return (
