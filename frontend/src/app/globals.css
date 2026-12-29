@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+html { -webkit-tap-highlight-color: transparent; }
 body {
+  overflow-x: hidden;
   background: #fff;
   color: #1f2937;
 }
@@ -23,3 +25,5 @@ input, select, textarea {
 .btn-mustard {
   @apply inline-block text-center py-3 px-6 rounded-full bg-mustard text-gray-900 font-bold hover:brightness-95 transition disabled:opacity-50;
 }
+
+@media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }

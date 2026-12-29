@@ -39,6 +39,7 @@ export default function MobileNav() {
               ))}
               <div className="border-t border-mint my-2" />
               <Link href="/track-order" className="block px-3 py-2.5 rounded-xl font-semibold text-gray-800 hover:bg-mint">🚚 অর্ডার ট্র্যাক</Link>
+              <Link href="/wishlist" className="block px-3 py-2.5 rounded-xl font-semibold text-gray-800 hover:bg-mint">❤️ Wishlist</Link>
               <Link href="/my-orders" className="block px-3 py-2.5 rounded-xl font-semibold text-gray-800 hover:bg-mint">📦 আমার অর্ডার</Link>
               <Link href="/about" className="block px-3 py-2.5 rounded-xl font-semibold text-gray-800 hover:bg-mint">ℹ️ আমাদের সম্পর্কে</Link>
               <Link href="/contact" className="block px-3 py-2.5 rounded-xl font-semibold text-gray-800 hover:bg-mint">📞 যোগাযোগ</Link>

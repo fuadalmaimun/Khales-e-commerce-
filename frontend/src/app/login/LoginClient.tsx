@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import PasswordField from "@/components/PasswordField";
-import GoogleButton from "@/components/GoogleButton";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginClient() {
@@ -64,7 +63,6 @@ export default function LoginClient() {
         <p className="text-center text-gray-600 text-sm">
           অ্যাকাউন্ট নেই? <Link href="/register" className="text-leaf font-bold underline">নতুন অ্যাকাউন্ট খুলুন</Link>
         </p>
-      <GoogleButton />
       </form>
     </div>
   );

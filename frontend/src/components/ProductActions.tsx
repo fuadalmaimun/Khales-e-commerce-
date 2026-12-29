@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { markViewed } from "@/lib/idb";
 import { useCart } from "@/context/CartContext";
 import { SHOP } from "@/lib/data";
 import type { Product } from "@/lib/types";
@@ -9,6 +10,7 @@ export default function ProductActions({ product }: { product: Product }) {
   const { addToCart } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
+  useEffect(() => { markViewed(product); }, [product]);
 
   return (
     <div className="mt-5">

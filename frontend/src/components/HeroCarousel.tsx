@@ -42,7 +42,7 @@ export default function HeroCarousel() {
   return (
     <section
       aria-label="প্রধান ব্যানার"
-      className="relative overflow-hidden select-none"
+      className="relative overflow-hidden select-none max-w-7xl mx-auto sm:rounded-b-3xl"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => { setPaused(true); touchX.current = e.touches[0].clientX; }}
@@ -61,11 +61,11 @@ export default function HeroCarousel() {
             aria-hidden={i !== index} tabIndex={i === index ? 0 : -1} draggable={false}>
             {s.image.startsWith("/") ? (
               <Image src={s.image} alt={s.title || "খালেস প্রোডাক্ট ব্যানার"} width={1600} height={600}
-                priority={i === 0} className="w-full h-auto object-cover pointer-events-none" />
+                priority={i === 0} className="w-full h-[170px] sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={s.image} alt={s.title || "খালেস প্রোডাক্ট ব্যানার"}
-                className="w-full h-auto object-cover pointer-events-none" />
+                className="w-full h-[170px] sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
             )}
           </Link>
         ))}

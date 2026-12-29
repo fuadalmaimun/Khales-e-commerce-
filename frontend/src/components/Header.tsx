@@ -22,8 +22,8 @@ export default function Header() {
         সারাদেশে ক্যাশ অন ডেলিভারি 🚚 অর্ডার করুন: {phone}
       </div>
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center gap-3 sm:gap-5">
-        <Link href="/" aria-label="খালেস প্রোডাক্ট হোম" className="shrink-0">
-          <Image src="/images/logo-transparent.png" alt="খালেস প্রোডাক্ট লোগো — Khales Product" width={220} height={102} className="h-16 sm:h-20 w-auto" priority />
+        <Link href="/" aria-label="খালেস প্রোডাক্ট হোম" className="shrink-0 flex items-center gap-2">
+          <Image src="/images/logo-transparent.png" alt="খালেস প্রোডাক্ট লোগো — Khales Product" width={260} height={121} className="block h-14 sm:h-20 w-auto" priority />
         </Link>
         <form
           className="flex-1 flex"

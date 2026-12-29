@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (saved && !cancelled) setUserState(saved);
 
-      // No bearer token yet can still mean a Google-login cookie
+      // No bearer token yet can still mean a session cookie
       // session on the backend — getSession below checks both and
       // the bearer plugin issues a token we then store.
 

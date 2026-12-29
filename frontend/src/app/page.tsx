@@ -4,6 +4,7 @@ import Link from "next/link";
 import FeaturedCategories from "@/components/FeaturedCategories";
 import HeroCarousel from "@/components/HeroCarousel";
 import ProductCard, { Stars } from "@/components/ProductCard";
+import RecentlyViewed from "@/components/RecentlyViewed";
 import { getBanners, getCategories, getProducts, getSettings } from "@/lib/api";
 import { SHOP, SITE_URL } from "@/lib/data";
 
@@ -98,9 +99,11 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-4" aria-label="অফার ব্যানার">
         <Link href={wide.link || "/category/combo"}>
           <Image src={wide.image} alt={wide.title || "খালেস প্রোডাক্ট কম্বো অফার ব্যানার"}
-            width={1600} height={500} className="w-full h-auto rounded-2xl object-cover" />
+            width={1600} height={500} className="w-full h-[130px] sm:h-[220px] lg:h-[280px] rounded-2xl object-cover object-center" />
         </Link>
       </section>
+
+      <RecentlyViewed />
 
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-6" aria-label="সব পণ্য">
         <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4">All Products <span className="text-sm sm:text-base font-bold text-leaf">সব পণ্য</span></h2>

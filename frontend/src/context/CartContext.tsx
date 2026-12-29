@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { CartItem, Product } from "@/lib/types";
+import { mirrorCart } from "@/lib/idb";
 
 interface CartState {
   items: CartItem[];
@@ -30,7 +31,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem("khales_cart", JSON.stringify(items));
+    if (ready) { localStorage.setItem("khales_cart", JSON.stringify(items)); mirrorCart(items); }
   }, [items, ready]);
 
   function addToCart(product: Product, qty = 1, openDrawer = true) {

@@ -7,6 +7,7 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const Settings = require("../models/Settings");
 const { protect, adminOnly } = require("../middleware/auth");
+const { sendPush } = require("../push");
 const { makeSlug, publicUser } = require("../utils/helpers");
 const seedData = require("../seedData");
 const bcrypt = require("bcryptjs");
@@ -197,9 +198,18 @@ router.put("/orders/:id", async (req, res, next) => {
       }
     }
 
+    const statusChanged = status && status !== order.status;
     if (status) order.status = status;
     if (paymentStatus) order.paymentStatus = paymentStatus;
     await order.save();
+    if (statusChanged) {
+      // Push notify the customer (no-op until VAPID keys are set).
+      sendPush({
+        title: "খালেস প্রোডাক্ট — অর্ডার আপডেট",
+        body: `আপনার অর্ডার ${order.orderId} এখন: ${status}`,
+        url: "/my-orders",
+      }, order.user || null).catch(() => {});
+    }
 
     res.json({ order });
   } catch (err) {

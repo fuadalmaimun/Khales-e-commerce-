@@ -6,6 +6,7 @@ const productRoutes = require("./routes/productRoutes");
 const publicRoutes = require("./routes/publicRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const pushRoutes = require("./routes/pushRoutes");
 const { authHandler, trustedOrigins } = require("./auth");
 
 const app = express();
@@ -34,13 +35,12 @@ app.use(express.json({ limit: "2mb" }));
 
 app.get("/", (req, res) => res.json({ message: "Khales Product API is running" }));
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
-app.get("/api/auth-providers", (req, res) =>
-  res.json({ google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) }));
 
 app.use("/api/auth", authRoutes); // legacy register/login/me/profile
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/push", pushRoutes);
 app.use("/api", publicRoutes); // categories, banners, settings, coupons
 
 // 404 for unknown API routes

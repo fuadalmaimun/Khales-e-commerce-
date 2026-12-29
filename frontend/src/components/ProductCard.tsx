@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { inWishlist, toggleWishlist } from "@/lib/idb";
 import { useCart } from "@/context/CartContext";
 import { taka } from "@/lib/data";
 import type { Product } from "@/lib/types";
@@ -25,10 +26,18 @@ export default function ProductCard({ product }: { product: Product }) {
     ? product.oldPrice - product.price : 0;
   const outOfStock = product.stock < 1;
   const [imgError, setImgError] = useState(false);
+  const [wished, setWished] = useState(false);
+  useEffect(() => { inWishlist(product._id).then(setWished).catch(() => {}); }, [product._id]);
 
   return (
     <article className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-      <Link href={`/product/${product.slug}`} className="block relative shrink-0">
+      <div className="relative shrink-0">
+        <button type="button" aria-label={wished ? "Wishlist থেকে সরান" : "Wishlist-এ রাখুন"}
+          onClick={() => toggleWishlist(product).then(setWished).catch(() => {})}
+          className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-white/95 shadow flex items-center justify-center text-lg">
+          {wished ? "❤️" : "🤍"}
+        </button>
+      <Link href={`/product/${product.slug}`} className="block relative">
         {product.bestSelling && (
           <span className="absolute top-2 right-0 z-10 bg-red-600 text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide px-2 py-1 rounded-l-full shadow">
             Best Selling
@@ -52,6 +61,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </Link>
+      </div>
 
       <div className="p-2.5 sm:p-3.5 flex flex-col flex-1">
         <Link href={`/product/${product.slug}`}>

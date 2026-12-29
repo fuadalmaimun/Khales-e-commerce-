@@ -8,7 +8,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.22.0",
     "mongodb-memory-server": "^10.1.2",
-    "mongoose": "^8.9.5"
+    "mongoose": "^8.9.5",
+    "web-push": "^4.0.0"
   },
   "description": "Khales Product e-commerce backend (Node + Express + MongoDB)",
   "main": "src/server.js",

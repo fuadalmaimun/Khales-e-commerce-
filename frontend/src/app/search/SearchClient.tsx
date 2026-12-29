@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ProductCard from "@/components/ProductCard";
 import { apiFetch } from "@/lib/api";
 import { fallbackProducts } from "@/lib/data";
+import { cacheCatalog, offlineSearch } from "@/lib/idb";
 import type { Product } from "@/lib/types";
 
 export default function SearchClient() {
@@ -18,8 +19,13 @@ export default function SearchClient() {
     setInput(q);
     setLoading(true);
     apiFetch<{ products: Product[] }>(`/products?search=${encodeURIComponent(q)}`)
-      .then((d) => setResults(d.products || []))
-      .catch(() => {
+      .then((d) => {
+        setResults(d.products || []);
+        if (!q && d.products?.length) cacheCatalog(d.products, []);
+      })
+      .catch(async () => {
+        const cached = await offlineSearch(q).catch(() => []);
+        if (cached.length) { setResults(cached); return; }
         const s = q.toLowerCase();
         setResults(fallbackProducts.filter((p) =>
           p.name.toLowerCase().includes(s) || (p.nameEn || "").toLowerCase().includes(s) || p.category.includes(s)));

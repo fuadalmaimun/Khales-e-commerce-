@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingCartTab from "@/components/FloatingCartTab";
@@ -6,13 +6,19 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import MobileNav from "@/components/MobileNav";
 import PromoPopup from "@/components/PromoPopup";
+import PwaManager from "@/components/PwaManager";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { SHOP, SITE_URL } from "@/lib/data";
 import "./globals.css";
 
+export const viewport: Viewport = { themeColor: "#065f2e", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  applicationName: "Khales Product",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Khales", startupImage: "/splash-1170x2532.jpg" },
   metadataBase: new URL(SITE_URL),
   title: {
     default: "খালেস প্রোডাক্ট | Khales Product — খাঁটি সরিষার তেল ও মসলা",
@@ -35,6 +41,14 @@ export const metadata: Metadata = {
     description: "খাঁটি সরিষার তেল ও মসলা গুঁড়া — সারাদেশে ক্যাশ অন ডেলিভারি।",
     images: ["/images/cover.jpg"],
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };
@@ -42,7 +56,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn">
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased pb-16 md:pb-0">
         <AuthProvider>
           <CartProvider>
             <Header />
@@ -53,6 +67,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <MobileNav />
             <WhatsAppFloat />
             <PromoPopup />
+            <PwaManager />
           </CartProvider>
         </AuthProvider>
       </body>
