@@ -64,6 +64,9 @@ export interface Settings {
   deliveryDhaka?: number;
   deliveryOutside?: number;
   popupEnabled?: boolean;
+  appOfferTitle?: string;
+  appOfferText?: string;
+  appOfferCoupon?: string;
   [key: string]: unknown;
 }
 

@@ -78,7 +78,7 @@ export default function PromoPopup() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="বিশেষ অফার">
       <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} aria-hidden />
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-[92vw] sm:max-w-sm max-h-[88dvh] overflow-y-auto">
         <button onClick={() => setOpen(false)} aria-label="পপআপ বন্ধ করুন"
           className="absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-black/50 text-white text-xl leading-none flex items-center justify-center hover:bg-black/70">
           ×
@@ -86,7 +86,7 @@ export default function PromoPopup() {
         <Link href={banner.link || "/"} onClick={() => setOpen(false)} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={banner.image} alt={banner.title || "খালেস প্রোডাক্ট বিশেষ অফার"}
-            className="w-full h-auto max-h-[55vh] object-cover" />
+            className="w-full h-auto max-h-[45dvh] sm:max-h-[55vh] object-cover" />
           <span className="block text-center py-3.5 px-4">
             {banner.title && <span className="block font-extrabold text-deep">{banner.title}</span>}
             <span className="inline-block mt-2 bg-leaf text-white font-bold px-6 py-2 rounded-full">অফারটি দেখুন →</span>

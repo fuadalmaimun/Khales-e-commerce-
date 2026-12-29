@@ -61,11 +61,11 @@ export default function HeroCarousel() {
             aria-hidden={i !== index} tabIndex={i === index ? 0 : -1} draggable={false}>
             {s.image.startsWith("/") ? (
               <Image src={s.image} alt={s.title || "খালেস প্রোডাক্ট ব্যানার"} width={1600} height={600}
-                priority={i === 0} className="w-full h-[170px] sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
+                priority={i === 0} className="w-full aspect-[2/1] sm:aspect-auto sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={s.image} alt={s.title || "খালেস প্রোডাক্ট ব্যানার"}
-                className="w-full h-[170px] sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
+                className="w-full aspect-[2/1] sm:aspect-auto sm:h-[300px] lg:h-[380px] object-cover object-center pointer-events-none" />
             )}
           </Link>
         ))}
@@ -79,9 +79,9 @@ export default function HeroCarousel() {
             ))}
           </div>
           <button onClick={() => go(index - 1)} aria-label="আগের ব্যানার"
-            className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">‹</button>
+            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">‹</button>
           <button onClick={() => go(index + 1)} aria-label="পরের ব্যানার"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">›</button>
+            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white text-xl flex items-center justify-center">›</button>
         </>
       )}
     </section>

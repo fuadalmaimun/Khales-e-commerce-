@@ -19,7 +19,7 @@ export default function CartClient() {
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6">
-      <h1 className="text-3xl font-extrabold text-deep mb-5">🛒 আপনার কার্ট</h1>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-deep mb-5">🛒 আপনার কার্ট</h1>
       <div className="space-y-3">
         {items.map((item) => (
           <article key={item.productId} className="flex gap-3 sm:gap-4 bg-white border border-mint rounded-2xl p-3 sm:p-4">
@@ -32,7 +32,7 @@ export default function CartClient() {
             <div className="flex-1 min-w-0">
               <Link href={`/product/${item.slug}`} className="font-bold text-gray-800 hover:text-leaf">{item.name}</Link>
               <p className="text-leaf font-extrabold mt-0.5">{taka(item.price)}</p>
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button aria-label="কমান" onClick={() => updateQty(item.productId, item.qty - 1)} className="w-8 h-8 rounded-full bg-mint font-bold">−</button>
                 <span className="font-bold w-6 text-center">{item.qty}</span>
                 <button aria-label="বাড়ান" onClick={() => updateQty(item.productId, item.qty + 1)} className="w-8 h-8 rounded-full bg-mint font-bold">+</button>

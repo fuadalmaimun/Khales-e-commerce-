@@ -35,11 +35,11 @@ export default function FeaturedCategories({ categories }: { categories: Categor
   return (
     <section className="max-w-7xl mx-auto px-3 sm:px-4 py-5" aria-label="Featured Categories">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl sm:text-2xl font-extrabold text-deep">
+        <h2 className="text-lg sm:text-2xl font-extrabold text-deep leading-tight">
           Featured Categories{" "}
           <span className="text-sm sm:text-base font-bold text-leaf">ক্যাটাগরি অনুযায়ী কিনুন</span>
         </h2>
-        <div className="flex gap-2">
+        <div className="hidden sm:flex gap-2 shrink-0">
           <button type="button" aria-label="আগের ক্যাটাগরি" onClick={() => scrollBy(-1)} className={arrow}>‹</button>
           <button type="button" aria-label="পরের ক্যাটাগরি" onClick={() => scrollBy(1)} className={arrow}>›</button>
         </div>
@@ -55,7 +55,7 @@ export default function FeaturedCategories({ categories }: { categories: Categor
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}
-              className="snap-start shrink-0 w-[31%] sm:w-44 lg:w-52 bg-white border border-gray-200 rounded-3xl p-3 sm:p-4 text-center shadow-sm hover:shadow-md transition"
+              className="snap-start shrink-0 w-[29%] min-w-[104px] sm:w-44 lg:w-52 bg-white border border-gray-200 rounded-3xl p-2.5 sm:p-4 text-center shadow-sm hover:shadow-md transition"
             >
               {img ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -63,10 +63,10 @@ export default function FeaturedCategories({ categories }: { categories: Categor
                   src={img}
                   alt={c.name}
                   loading="lazy"
-                  className="mx-auto w-20 h-20 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-mint bg-mint"
+                  className="mx-auto w-16 h-16 min-[400px]:w-20 min-[400px]:h-20 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-mint bg-mint"
                 />
               ) : (
-                <span className="mx-auto w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-mint flex items-center justify-center text-4xl sm:text-5xl" aria-hidden>
+                <span className="mx-auto w-16 h-16 min-[400px]:w-20 min-[400px]:h-20 sm:w-28 sm:h-28 rounded-full bg-mint flex items-center justify-center text-4xl sm:text-5xl" aria-hidden>
                   {c.emoji || "🛍️"}
                 </span>
               )}

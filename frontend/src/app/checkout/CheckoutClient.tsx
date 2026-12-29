@@ -111,7 +111,7 @@ export default function CheckoutClient() {
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6">
-      <h1 className="text-3xl font-extrabold text-deep mb-2">চেকআউট — অর্ডার সম্পন্ন করুন</h1>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-deep mb-2">চেকআউট — অর্ডার সম্পন্ন করুন</h1>
       {!user && (
         <p className="text-gray-600 mb-5">
           গেস্ট হিসেবে অর্ডার করতে পারবেন। অ্যাকাউন্ট থাকলে{" "}
@@ -119,7 +119,7 @@ export default function CheckoutClient() {
         </p>
       )}
       <form onSubmit={placeOrder} className="grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3 bg-white border border-mint rounded-2xl p-5 space-y-4">
+        <div className="lg:col-span-3 min-w-0 bg-white border border-mint rounded-2xl p-4 sm:p-5 space-y-4">
           <h2 className="text-xl font-extrabold text-deep">ডেলিভারির তথ্য</h2>
           <div>
             <label className="label" htmlFor="name">আপনার নাম *</label>
@@ -176,7 +176,7 @@ export default function CheckoutClient() {
           </div>
         </div>
 
-        <aside className="lg:col-span-2 bg-cream border border-mint rounded-2xl p-5 h-fit">
+        <aside className="lg:col-span-2 min-w-0 bg-cream border border-mint rounded-2xl p-4 sm:p-5 h-fit">
           <h2 className="text-xl font-extrabold text-deep mb-3">অর্ডার সারাংশ</h2>
           <ul className="space-y-2 text-sm">
             {items.map((i) => (
@@ -186,7 +186,7 @@ export default function CheckoutClient() {
             ))}
           </ul>
           <div className="flex gap-2 mt-4">
-            <input aria-label="কুপন কোড" className="field flex-1" value={couponCode}
+            <input aria-label="কুপন কোড" className="field flex-1 min-w-0" value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)} placeholder="কুপন কোড থাকলে লিখুন" />
             <button type="button" onClick={applyCoupon} className="bg-deep text-white font-bold px-4 rounded-xl hover:bg-leaf">প্রয়োগ</button>
           </div>

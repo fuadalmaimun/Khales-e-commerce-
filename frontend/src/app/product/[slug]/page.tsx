@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav aria-label="ব্রেডক্রাম্ব" className="text-sm text-gray-500 mb-4">
+      <nav aria-label="ব্রেডক্রাম্ব" className="text-sm text-gray-500 mb-4 break-words">
         <Link href="/" className="hover:text-leaf">হোম</Link> {"›"}{" "}
         <Link href={`/category/${p.category}`} className="hover:text-leaf">{categoryName(p.category)}</Link> {"›"}{" "}
         <span className="text-deep font-semibold">{p.name}</span>
@@ -109,14 +109,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
 
         <div>
-          <h1 className="text-3xl font-extrabold text-deep leading-snug">{p.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-deep leading-snug break-words">{p.name}</h1>
           {p.nameEn && <p className="text-gray-500 mt-1">{p.nameEn}</p>}
           <div className="flex items-center gap-2 mt-2">
             <Stars rating={p.rating || 0} />
             <span className="text-sm text-gray-600">{p.rating || 0} ({p.numReviews || 0} রিভিউ)</span>
           </div>
           <p className="mt-4">
-            <span className="text-4xl font-extrabold text-leaf">{taka(p.price)}</span>
+            <span className="text-3xl sm:text-4xl font-extrabold text-leaf">{taka(p.price)}</span>
             {save > 0 && <span className="ml-3 text-gray-400 line-through text-xl">{taka(p.oldPrice!)}</span>}
             {save > 0 && (
               <span className="ml-3 align-middle inline-block bg-mint text-leaf text-sm font-extrabold px-3 py-1 rounded-full">

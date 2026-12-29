@@ -52,7 +52,7 @@ export default function MobileNav() {
         </div>
       )}
 
-      <nav aria-label="মোবাইল নেভিগেশন" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] grid grid-cols-5">
+      <nav aria-label="মোবাইল নেভিগেশন" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         <Link href="/" className={item(pathname === "/")}>
           <span className="text-xl leading-none" aria-hidden>🏠</span>Home
         </Link>

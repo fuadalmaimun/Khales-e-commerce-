@@ -30,9 +30,9 @@ export default function LoginClient() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-3 sm:px-4 py-10">
+    <div className="max-w-md mx-auto px-3 sm:px-4 py-6 sm:py-10">
       <h1 className="text-3xl font-extrabold text-deep text-center mb-6">লগইন করুন</h1>
-      <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-6 space-y-4 shadow-sm">
+      <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
         {resetDone && (
           <p className="bg-mint text-deep font-semibold rounded-xl px-4 py-2.5 text-sm">
             ✅ পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।

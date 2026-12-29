@@ -45,10 +45,10 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 grid md:grid-cols-[220px_1fr] gap-6">
-      <aside className="bg-deep text-white rounded-2xl p-4 h-fit">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-4 sm:gap-6">
+      <aside className="bg-deep text-white rounded-2xl p-3 sm:p-4 h-fit min-w-0 overflow-hidden">
         <h2 className="font-extrabold text-lg mb-3">🛠️ অ্যাডমিন প্যানেল</h2>
-        <nav aria-label="অ্যাডমিন মেনু" className="flex md:flex-col gap-1 overflow-x-auto whitespace-nowrap">
+        <nav aria-label="অ্যাডমিন মেনু" className="flex md:flex-col gap-1 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {links.map((l) => (
             <Link key={l.href} href={l.href}
               className={`px-3 py-2 rounded-xl font-semibold ${pathname === l.href ? "bg-leaf" : "hover:bg-white/10"}`}>

@@ -240,7 +240,7 @@ router.put("/settings", async (req, res, next) => {
       "phone", "whatsapp", "email", "address",
       "facebook", "instagram", "youtube",
       "deliveryDhaka", "deliveryOutside", "freeDeliveryAbove",
-      "popupEnabled",
+      "popupEnabled", "appOfferTitle", "appOfferText", "appOfferCoupon",
     ];
     for (const field of fields) {
       if (req.body[field] !== undefined) settings[field] = req.body[field];

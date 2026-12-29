@@ -30,9 +30,9 @@ export default function RegisterClient() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-3 sm:px-4 py-10">
+    <div className="max-w-md mx-auto px-3 sm:px-4 py-6 sm:py-10">
       <h1 className="text-3xl font-extrabold text-deep text-center mb-6">নতুন অ্যাকাউন্ট খুলুন</h1>
-      <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-6 space-y-4 shadow-sm">
+      <form onSubmit={submit} className="bg-white border border-mint rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
         <div>
           <label className="label" htmlFor="name">আপনার নাম *</label>
           <input id="name" required autoComplete="name" className="field" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="পুরো নাম" />

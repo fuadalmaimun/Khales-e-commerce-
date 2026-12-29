@@ -11,8 +11,8 @@ export default function Footer() {
   const phone = s.phone || SHOP.phone;
   const whatsapp = String(s.whatsapp || SHOP.whatsapp).replace(/\D/g, "");
   return (
-    <footer className="bg-deep text-white mt-14 pb-20 md:pb-0">
-      <div className="max-w-7xl mx-auto px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-deep text-white mt-14">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 sm:py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Image src="/images/logo-transparent.png" alt="খালেস প্রোডাক্ট লোগো" width={150} height={64} className="h-16 w-auto" />
           <p className="mt-3 text-mint text-sm leading-relaxed">

@@ -30,7 +30,7 @@ export default function ProductCard({ product }: { product: Product }) {
   useEffect(() => { inWishlist(product._id).then(setWished).catch(() => {}); }, [product._id]);
 
   return (
-    <article className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+    <article className="min-w-0 bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
       <div className="relative shrink-0">
         <button type="button" aria-label={wished ? "Wishlist থেকে সরান" : "Wishlist-এ রাখুন"}
           onClick={() => toggleWishlist(product).then(setWished).catch(() => {})}
@@ -54,9 +54,9 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
         {product.image && !imgError ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image} alt={product.name} onError={() => setImgError(true)} className="w-full h-36 sm:h-48 object-cover bg-mint" loading="lazy" />
+          <img src={product.image} alt={product.name} onError={() => setImgError(true)} className="w-full h-32 sm:h-48 object-cover bg-mint" loading="lazy" />
         ) : (
-          <div className="w-full h-36 sm:h-48 bg-gradient-to-br from-mint to-cream flex items-center justify-center text-6xl" role="img" aria-label={product.name}>
+          <div className="w-full h-32 sm:h-48 bg-gradient-to-br from-mint to-cream flex items-center justify-center text-6xl" role="img" aria-label={product.name}>
             {product.emoji || "🫙"}
           </div>
         )}
@@ -93,14 +93,14 @@ export default function ProductCard({ product }: { product: Product }) {
           <button
             onClick={() => addToCart(product)}
             disabled={outOfStock}
-            className="py-2 sm:py-2.5 px-1 rounded-lg sm:rounded-xl border-2 border-leaf text-leaf bg-white text-[11px] sm:text-sm font-extrabold whitespace-nowrap hover:bg-mint disabled:opacity-50 transition"
+            className="py-2 sm:py-2.5 px-1 rounded-lg sm:rounded-xl border-2 border-leaf text-leaf bg-white text-[10px] min-[400px]:text-[11px] sm:text-sm font-extrabold whitespace-nowrap overflow-hidden hover:bg-mint disabled:opacity-50 transition"
           >
             Add To Cart
           </button>
           <button
             onClick={() => { addToCart(product, 1, false); router.push("/checkout"); }}
             disabled={outOfStock}
-            className="py-2 sm:py-2.5 px-1 rounded-lg sm:rounded-xl bg-leaf text-white text-[11px] sm:text-sm font-extrabold whitespace-nowrap hover:bg-deep disabled:opacity-50 transition"
+            className="py-2 sm:py-2.5 px-1 rounded-lg sm:rounded-xl bg-leaf text-white text-[10px] min-[400px]:text-[11px] sm:text-sm font-extrabold whitespace-nowrap overflow-hidden hover:bg-deep disabled:opacity-50 transition"
           >
             Buy Now
           </button>

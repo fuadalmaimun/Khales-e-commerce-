@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn">
-      <body className="font-sans antialiased pb-16 md:pb-0">
+      <body className="font-sans antialiased pb-[4.75rem] md:pb-0">
         <AuthProvider>
           <CartProvider>
             <Header />

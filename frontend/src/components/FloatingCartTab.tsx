@@ -16,7 +16,7 @@ export default function FloatingCartTab() {
       type="button"
       onClick={() => setDrawerOpen(true)}
       aria-label={`কার্ট খুলুন — ${count}টি পণ্য, মোট ${taka(subtotal)}`}
-      className="fixed right-0 top-1/3 z-40 bg-leaf text-white rounded-l-2xl shadow-lg px-2 py-3 flex flex-col items-center gap-1 hover:bg-deep transition"
+      className="hidden md:flex fixed right-0 top-1/3 z-40 bg-leaf text-white rounded-l-2xl shadow-lg px-2 py-3 flex-col items-center gap-1 hover:bg-deep transition"
     >
       <span className="relative text-2xl leading-none" aria-hidden>
         🛒

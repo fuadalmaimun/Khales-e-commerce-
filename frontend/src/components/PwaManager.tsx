@@ -28,6 +28,7 @@ export default function PwaManager() {
   const [online, setOnline] = useState(true);
   const [updateReady, setUpdateReady] = useState(false);
   const [pushState, setPushState] = useState<"idle" | "on" | "unavailable" | "busy">("idle");
+  const [pushConfigured, setPushConfigured] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const wbRef = useRef<{ messageSkipWaiting: () => void } | null>(null);
 
@@ -43,14 +44,23 @@ export default function PwaManager() {
 
   useEffect(() => {
     setOnline(navigator.onLine);
-    setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    let remembered = false;
+    try { remembered = localStorage.getItem("khales_app_installed") === "1"; } catch { /* ignore */ }
+    if (standalone) { try { localStorage.setItem("khales_app_installed", "1"); } catch { /* ignore */ } }
+    setInstalled(standalone || remembered);
     const onOnline = () => { setOnline(true); syncCatalog(); };
     const onOffline = () => setOnline(false);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     const onPrompt = (e: Event) => { e.preventDefault(); setInstallEvent(e as BeforeInstallPromptEvent); };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    const onInstalled = () => { setInstalled(true); setInstallEvent(null); };
+    const onInstalled = () => {
+      setInstalled(true); setInstallEvent(null);
+      try { localStorage.setItem("khales_app_installed", "1"); } catch { /* ignore */ }
+    };
     window.addEventListener("appinstalled", onInstalled);
 
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -64,6 +74,8 @@ export default function PwaManager() {
     }
     syncCatalog();
     if ("Notification" in window && Notification.permission === "granted") setPushState("on");
+    // Only show push UI when the server actually has VAPID keys configured.
+    fetch(`${API_URL}/push/vapid-public-key`).then((r) => r.json()).then((d) => setPushConfigured(Boolean(d?.publicKey))).catch(() => setPushConfigured(false));
     return () => {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
@@ -77,7 +89,10 @@ export default function PwaManager() {
     if (!installEvent) return;
     await installEvent.prompt();
     const choice = await installEvent.userChoice;
-    if (choice.outcome === "accepted") setInstalled(true);
+    if (choice.outcome === "accepted") {
+      setInstalled(true);
+      try { localStorage.setItem("khales_app_installed", "1"); } catch { /* ignore */ }
+    }
     setInstallEvent(null);
   }
 
@@ -115,14 +130,14 @@ export default function PwaManager() {
         </div>
       )}
       {updateReady && (
-        <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-[60] bg-deep text-white rounded-2xl shadow-xl p-4 flex items-center gap-3">
+        <div className="fixed bottom-24 md:bottom-6 left-3 right-3 sm:left-auto sm:right-6 z-[60] bg-deep text-white rounded-2xl shadow-xl p-4 flex items-center gap-3">
           <p className="font-bold text-sm flex-1">নতুন আপডেট এসেছে 🎉</p>
           <button onClick={() => wbRef.current?.messageSkipWaiting()}
             className="bg-mustard text-gray-900 font-extrabold px-4 py-2 rounded-full text-sm">আপডেট করুন</button>
         </div>
       )}
       {showInstall && (
-        <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-6 sm:right-auto z-[55] bg-white border-2 border-leaf rounded-2xl shadow-xl p-3 flex items-center gap-3 max-w-sm">
+        <div className="fixed bottom-24 md:bottom-6 left-3 right-20 sm:left-6 sm:right-auto z-[55] bg-white border-2 border-leaf rounded-2xl shadow-xl p-3 flex items-center gap-3 max-w-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon-192.png" alt="Khales app icon" className="w-12 h-12 rounded-xl" />
           <div className="flex-1 min-w-0">
@@ -133,10 +148,10 @@ export default function PwaManager() {
           <button onClick={() => setDismissed(true)} aria-label="বন্ধ করুন" className="text-gray-400 text-xl px-1">×</button>
         </div>
       )}
-      {pushState !== "on" && !showInstall && online && (
+      {installed && pushConfigured && pushState !== "on" && pushState !== "unavailable" && !showInstall && online && (
         <button onClick={enablePush} disabled={pushState === "busy"}
-          className="fixed bottom-20 md:bottom-6 right-3 z-[50] bg-white border border-mint shadow-lg rounded-full px-3 py-2 text-xs font-bold text-deep">
-          {pushState === "unavailable" ? "🔔 নোটিফিকেশন শীঘ্রই আসছে" : "🔔 অফার/অর্ডার নোটিফিকেশন চালু করুন"}
+          className="fixed bottom-24 md:bottom-6 right-3 z-[50] bg-white border border-mint shadow-lg rounded-full px-3 py-2 text-xs font-bold text-deep">
+          "🔔 অফার/অর্ডার নোটিফিকেশন চালু করুন"
         </button>
       )}
     </>
