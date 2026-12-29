@@ -20,10 +20,13 @@ const fallbackSlides = fallbackBanners
   .filter((b) => b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide")))
   .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
+const fallbackRight = fallbackBanners.find((b) => b.placement === "hero-right");
+
 export default function HeroCarousel() {
   const { t } = useLanguage();
   const settings = useSettings();
   const [slides, setSlides] = useState<Banner[]>(fallbackSlides);
+  const [right, setRight] = useState<Banner | undefined>(fallbackRight);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX] = useState(0);
@@ -40,6 +43,9 @@ export default function HeroCarousel() {
             (b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide"))))
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
         if (list.length) { setSlides(list); setIndex(0); }
+        const r = (d.banners || []).filter((b) => b.image && b.isActive !== false && b.placement === "hero-right")
+          .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))[0];
+        if (r) setRight(r);
       })
       .catch(() => { /* keep fallback slides */ });
   }, []);
@@ -85,10 +91,11 @@ export default function HeroCarousel() {
 
   if (settings.heroEnabled === false) return null;
   return (
+    <div className="max-w-7xl mx-auto lg:px-4 lg:pt-4 grid lg:grid-cols-[2fr_1fr] gap-3 lg:gap-4 items-stretch">
     <section
       dir="ltr"
       aria-label={t("hero.aria")}
-      className="relative overflow-hidden select-none max-w-7xl mx-auto sm:rounded-b-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y"
+      className="relative overflow-hidden select-none lg:rounded-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y min-w-0"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => { if (!dragging) setPaused(false); }}
       onPointerDown={onPointerDown}
@@ -111,8 +118,8 @@ export default function HeroCarousel() {
               className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-xl opacity-60 pointer-events-none" />
             {/* whole banner visible, text never cropped */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt={s.title || t("hero.bannerAlt")} draggable={false}
-              className="relative w-full h-[230px] sm:h-[340px] lg:h-[430px] xl:h-[470px] object-contain object-center pointer-events-none" />
+            <img src={s.image} alt={s.title || t("hero.bannerAlt")} draggable={false} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
+              className="relative w-full h-[230px] sm:h-[340px] lg:h-[400px] xl:h-[440px] object-contain object-center pointer-events-none" />
           </Link>
         ))}
       </div>
@@ -134,5 +141,13 @@ export default function HeroCarousel() {
         </>
       )}
     </section>
+    {right && (
+      <Link href={right.link || "/"} className="relative block overflow-hidden mx-3 sm:mx-4 lg:mx-0 rounded-3xl bg-deep min-h-[180px] lg:min-h-0" aria-label={right.title || t("hero.bannerAlt")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={right.image} alt={right.title || t("hero.bannerAlt")} loading="eager" fetchPriority="high" decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center" />
+      </Link>
+    )}
+    </div>
   );
 }

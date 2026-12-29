@@ -249,6 +249,7 @@ const banners = [
   { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, placement: "hero", showInPopup: true },
   { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, placement: "hero", showInPopup: true },
   { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, placement: "wide", showInPopup: false },
+  { title: "খালেস প্রোডাক্ট — সব পণ্য একসাথে", image: "/images/products-group.jpg", link: "/category/mustard-oil", sortOrder: 1, placement: "hero-right", showInPopup: false },
 ];
 
 const coupons = [

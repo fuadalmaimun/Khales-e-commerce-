@@ -46,7 +46,7 @@ export interface Banner {
   isActive?: boolean;
   sortOrder?: number;
   showInPopup?: boolean;
-  placement?: "hero" | "popup" | "wide";
+  placement?: "hero" | "hero-right" | "popup" | "wide";
   text?: string;
 }
 

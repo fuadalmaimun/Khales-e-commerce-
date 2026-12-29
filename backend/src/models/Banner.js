@@ -9,7 +9,7 @@ const bannerSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     showInPopup: { type: Boolean, default: true },
     // Where this ad shows: hero slider / promo popup / wide offer banner.
-    placement: { type: String, enum: ["hero", "popup", "wide"], default: "hero" },
+    placement: { type: String, enum: ["hero", "hero-right", "popup", "wide"], default: "hero" },
     text: { type: String, default: "", trim: true },
   },
   { timestamps: true }

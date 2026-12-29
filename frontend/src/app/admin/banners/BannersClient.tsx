@@ -26,7 +26,8 @@ export default function BannersClient() {
           type: "select",
           required: true,
           options: [
-            { value: "hero", label: "Hero slider (home top)" },
+            { value: "hero", label: "Hero left slider (changing)" },
+            { value: "hero-right", label: "Hero right static image (does not change)" },
             { value: "popup", label: "Promo popup" },
             { value: "wide", label: "Wide offer banner (home middle)" },
           ],

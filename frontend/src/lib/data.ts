@@ -57,6 +57,7 @@ export const fallbackBanners: Banner[] = [
   { title: "খালেস প্রোডাক্ট — খাঁটি সরিষার তেল", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, showInPopup: true, placement: "hero" },
   { title: "খালেস প্রোডাক্ট — খাঁটি মসলা গুঁড়া", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, showInPopup: true, placement: "hero" },
   { title: "খালেস প্রোডাক্ট অফার ব্যানার", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, showInPopup: false, placement: "wide" },
+  { title: "খালেস প্রোডাক্ট — সব পণ্য একসাথে", image: "/images/products-group.jpg", link: "/category/mustard-oil", sortOrder: 1, showInPopup: false, placement: "hero-right" },
 ];
 
 const oilDesc = "কাঠের ঘানিতে ভাঙানো ১০০% খাঁটি সরিষার তেল। কোনো কেমিক্যাল, রং বা ভেজাল নেই। রান্নায় আসল ঝাঁঝ ও ঘ্রাণ পাবেন।";

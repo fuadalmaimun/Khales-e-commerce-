@@ -5,7 +5,7 @@ import AppOnlyHome from "@/components/AppOnlyHome";
 import FeaturedCategories from "@/components/FeaturedCategories";
 import HeroCarousel from "@/components/HeroCarousel";
 import { HomeInfo, HomeTagline } from "@/components/HomeSections";
-import ProductCard from "@/components/ProductCard";
+import ProductCard, { TopSellingCard } from "@/components/ProductCard";
 import { T } from "@/components/T";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import { getBanners, getCategories, getProducts, getSettings } from "@/lib/api";
@@ -66,6 +66,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <h1 className="sr-only">খালেস প্রোডাক্ট — খাঁটি সরিষার তেল ও মসলা গুঁড়া | Khales Product</h1>
 
+      <link rel="preload" as="image" href="/images/banner-oils.jpg" fetchPriority="high" />
       <HeroCarousel />
       <AppOnlyHome />
 
@@ -77,8 +78,8 @@ export default async function HomePage() {
       {topSelling.length > 0 && (
         <section className="max-w-7xl mx-auto px-3 sm:px-4 py-5">
           <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4"><T k="home.topSelling" /></h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-            {topSelling.map((p) => <ProductCard key={p._id} product={p} />)}
+          <div className="grid md:grid-cols-2 gap-3 sm:gap-4">
+            {topSelling.map((p) => <TopSellingCard key={p._id} product={p} />)}
           </div>
         </section>
       )}
