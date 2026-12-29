@@ -20,7 +20,7 @@ async function main() {
     );
     process.exit(1);
   }
-  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+  if (!process.env.ADMIN_EMAIL || !(process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS)) {
     console.error("Set ADMIN_EMAIL and ADMIN_PASSWORD in .env first.");
     process.exit(1);
   }
@@ -34,14 +34,14 @@ async function main() {
       name: process.env.ADMIN_NAME || "Admin",
       email,
       phone: process.env.ADMIN_PHONE || "01XXXXXXXXX",
-      password: process.env.ADMIN_PASSWORD,
+      password: (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS),
       role: "admin",
     });
     await admin.save();
     console.log("Admin created:", email);
   } else {
     admin.role = "admin";
-    admin.password = process.env.ADMIN_PASSWORD;
+    admin.password = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS);
     await admin.save();
     console.log("Admin updated (role + password):", email);
   }

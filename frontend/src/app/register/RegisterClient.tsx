@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import PasswordField from "@/components/PasswordField";
+import GoogleButton from "@/components/GoogleButton";
 import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterClient() {
@@ -62,6 +63,7 @@ export default function RegisterClient() {
         <p className="text-center text-gray-600 text-sm">
           অ্যাকাউন্ট আছে? <Link href="/login" className="text-leaf font-bold underline">লগইন করুন</Link>
         </p>
+      <GoogleButton />
       </form>
     </div>
   );

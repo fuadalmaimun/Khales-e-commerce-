@@ -123,6 +123,17 @@ async function initAuth() {
       // on topology.
       transaction: false,
     }),
+    // Google login (Customer role only — role default is customer and
+    // input:false, so a Google sign-up can never become admin).
+    // Enabled only when Fuad sets GOOGLE_CLIENT_ID/SECRET in Vercel env.
+    // Google Console redirect URI:
+    //   https://khales-server-programing-hero1.vercel.app/api/auth/callback/google
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? { socialProviders: { google: {
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        } } }
+      : {}),
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8, // matches the frontend rule (existing shorter passwords still sign in)

@@ -91,15 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (saved && !cancelled) setUserState(saved);
 
-      if (!getStoredToken()) {
-        // A saved user without a token is not a valid session.
-        if (saved) {
-          clearAuthStorage();
-          if (!cancelled) setUserState(null);
-        }
-        if (!cancelled) setLoading(false);
-        return;
-      }
+      // No bearer token yet can still mean a Google-login cookie
+      // session on the backend — getSession below checks both and
+      // the bearer plugin issues a token we then store.
 
       try {
         const { data, error } = await authClient.getSession();

@@ -6,7 +6,8 @@ const Coupon = require("./models/Coupon");
 const Settings = require("./models/Settings");
 const User = require("./models/User");
 const data = require("./seedData");
-const { ensureAuthUser, ensureLegacyUser, getCredentialHash } = require("./authSync");
+const bcrypt = require("bcryptjs");
+const { ensureAuthUser, ensureLegacyUser, getCredentialHash, updateAuthAccount } = require("./authSync");
 
 // Insert starting data, but only when the database is empty.
 // With force=true it clears shop data first (users/orders stay).
@@ -90,18 +91,52 @@ async function seedDatabase(force = false) {
   await Promise.all(jobs);
 }
 
-// Create the admin from env — in EVERY mode, production included.
-// (This used to run only in dev/memory mode, so the production admin
-// account never existed and admin login always failed.)
-//
-// Fast path when the admin already exists: two parallel indexed
-// lookups, no writes. The password is only set at creation time, so a
-// password changed later in the admin panel is never reset by a
-// restart. Both copies are kept: legacy `users` + Better Auth
-// `user`/`account`, role "admin" in each.
+// Create/repair the admin from env — in EVERY mode, production
+// included. Env is the source of truth for the admin password UNTIL
+// it is changed in the dashboard:
+// - If the stored hash does not verify against ADMIN_PASSWORD and
+//   the env password itself has changed since our last sync (or we
+//   never synced), both stores (legacy users + Better Auth account)
+//   are updated to the env password. This fixes an admin created
+//   earlier with a different/empty password (login 401 forever).
+// - If the env password is unchanged since last sync but the stored
+//   hash differs, the dashboard changed it — dashboard wins, env
+//   does not overwrite on restart.
+// Marker in app_meta stores only a bcrypt hash of the last synced
+// env password, never the password itself.
+async function syncAdminPassword(legacyId, email, password) {
+  const meta = mongoose.connection.db.collection("app_meta");
+  const marker = await meta.findOne({ _id: "adminEnvPasswordSync" });
+  const currentHash = await getCredentialHash(legacyId);
+  const currentOk = currentHash ? await bcrypt.compare(password, currentHash).catch(() => false) : false;
+  if (currentOk) {
+    if (!marker || !(await bcrypt.compare(password, marker.envHash || "").catch(() => false))) {
+      await meta.updateOne({ _id: "adminEnvPasswordSync" },
+        { $set: { envHash: currentHash, email, syncedAt: new Date() } }, { upsert: true });
+    }
+    return false;
+  }
+  const envUnchanged = marker && marker.envHash
+    ? await bcrypt.compare(password, marker.envHash).catch(() => false) : false;
+  if (envUnchanged && currentHash) {
+    console.log("Admin password was changed in dashboard — keeping it (env unchanged).");
+    return false;
+  }
+  const hash = await bcrypt.hash(password, 10);
+  await mongoose.connection.db.collection("users").updateOne(
+    { _id: legacyId }, { $set: { password: hash, role: "admin", updatedAt: new Date() } });
+  await updateAuthAccount(legacyId, { email, passwordHash: hash });
+  // Revoke old sessions so a stale login cannot survive the reset.
+  await mongoose.connection.db.collection("session").deleteMany({ userId: legacyId }).catch(() => {});
+  await meta.updateOne({ _id: "adminEnvPasswordSync" },
+    { $set: { envHash: hash, email, syncedAt: new Date() } }, { upsert: true });
+  console.log("Admin password synced from env:", email);
+  return true;
+}
+
 async function createAdminFromEnv() {
   const email = (process.env.ADMIN_EMAIL || "").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD;
+  const password = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS);
   if (!email || !password) {
     if (process.env.NODE_ENV === "production") {
       console.warn("ADMIN_EMAIL / ADMIN_PASSWORD not set — no admin account will be created.");
@@ -110,66 +145,53 @@ async function createAdminFromEnv() {
   }
 
   const authUserCol = mongoose.connection.db.collection("user");
-  const [legacy, authUser] = await Promise.all([
+  let [legacy, authUser] = await Promise.all([
     User.findOne({ email }).select("+password"),
     authUserCol.findOne({ email }),
   ]);
-
-  if (legacy && authUser && legacy.role === "admin" && authUser.role === "admin") {
-    return; // already set up — the common cold-start path
-  }
 
   if (!legacy && !authUser) {
     const admin = new User({
       name: process.env.ADMIN_NAME || "Admin",
       email,
       phone: process.env.ADMIN_PHONE || "01XXXXXXXXX",
-      password, // hashed by the pre-save hook
+      password,
       role: "admin",
     });
     await admin.save();
     await ensureAuthUser(admin.toObject());
+    await syncAdminPassword(admin._id, email, password);
     console.log("Admin created from env:", email);
     return;
   }
 
   if (legacy && !authUser) {
-    if (legacy.role !== "admin") {
-      legacy.role = "admin";
-      await legacy.save();
-      console.log("Existing user promoted to admin:", email);
-    }
+    if (legacy.role !== "admin") { legacy.role = "admin"; await legacy.save(); }
     await ensureAuthUser(legacy.toObject());
+    await syncAdminPassword(legacy._id, email, password);
     return;
   }
 
   if (!legacy && authUser) {
     const hash = await getCredentialHash(authUser._id);
-    await ensureLegacyUser(
-      { ...authUser, id: authUser._id.toString(), role: "admin" },
-      hash || undefined
-    );
+    const created = await ensureLegacyUser(
+      { ...authUser, id: authUser._id.toString(), role: "admin" }, hash || undefined);
     if (authUser.role !== "admin") {
-      await authUserCol.updateOne(
-        { _id: authUser._id },
-        { $set: { role: "admin", updatedAt: new Date() } }
-      );
+      await authUserCol.updateOne({ _id: authUser._id },
+        { $set: { role: "admin", updatedAt: new Date() } });
     }
+    await syncAdminPassword(created._id, email, password);
     return;
   }
 
-  // Both exist but a role is wrong.
-  if (legacy.role !== "admin") {
-    legacy.role = "admin";
-    await legacy.save();
-  }
+  if (legacy.role !== "admin") { legacy.role = "admin"; await legacy.save(); }
   if (authUser.role !== "admin") {
-    await authUserCol.updateOne(
-      { _id: authUser._id },
-      { $set: { role: "admin", updatedAt: new Date() } }
-    );
+    await authUserCol.updateOne({ _id: authUser._id },
+      { $set: { role: "admin", updatedAt: new Date() } });
   }
-  console.log("Admin role repaired:", email);
+  // The key repair: even when both copies exist as admin, verify the
+  // password hash against env and sync if it does not match.
+  await syncAdminPassword(legacy._id, email, password);
 }
 
 module.exports = { seedDatabase, createAdminFromEnv };

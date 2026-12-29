@@ -267,7 +267,10 @@ async function updateAuthAccount(legacyId, { email, name, phone, passwordHash })
   if (passwordHash) {
     await authAccountCol().updateOne(
       { userId: oid, providerId: "credential" },
-      { $set: { password: passwordHash, updatedAt: now } }
+      { $set: { password: passwordHash, updatedAt: now },
+        $setOnInsert: { _id: new mongoose.Types.ObjectId(), accountId: oid.toString(),
+          providerId: "credential", userId: oid, createdAt: now } },
+      { upsert: true }
     );
   }
 }
