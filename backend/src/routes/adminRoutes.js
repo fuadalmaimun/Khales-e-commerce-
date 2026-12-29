@@ -1,0 +1,278 @@
+const express = require("express");
+const Product = require("../models/Product");
+const Category = require("../models/Category");
+const Banner = require("../models/Banner");
+const Coupon = require("../models/Coupon");
+const Order = require("../models/Order");
+const User = require("../models/User");
+const Settings = require("../models/Settings");
+const { protect, adminOnly } = require("../middleware/auth");
+const { makeSlug, publicUser } = require("../utils/helpers");
+const seedData = require("../seedData");
+
+const router = express.Router();
+
+// Every admin route needs a logged-in admin (403 for customers).
+router.use(protect, adminOnly);
+
+// ---------- Stats ----------
+// GET /api/admin/stats
+router.get("/stats", async (req, res, next) => {
+  try {
+    const [totalOrders, totalProducts, totalCustomers, recentOrders] =
+      await Promise.all([
+        Order.countDocuments(),
+        Product.countDocuments(),
+        User.countDocuments({ role: "customer" }),
+        Order.find().sort({ createdAt: -1 }).limit(5),
+      ]);
+
+    const sales = await Order.aggregate([
+      { $match: { status: { $ne: "cancelled" } } },
+      { $group: { _id: null, total: { $sum: "$total" } } },
+    ]);
+    const totalSales = sales.length ? sales[0].total : 0;
+
+    // Sales per day for the last 7 days.
+    const since = new Date();
+    since.setDate(since.getDate() - 6);
+    since.setHours(0, 0, 0, 0);
+    const byDay = await Order.aggregate([
+      { $match: { status: { $ne: "cancelled" }, createdAt: { $gte: since } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          total: { $sum: "$total" },
+          orders: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+    const salesByDay = byDay.map((d) => ({ date: d._id, total: d.total, orders: d.orders }));
+
+    res.json({
+      totalSales,
+      totalOrders,
+      totalProducts,
+      totalCustomers,
+      recentOrders,
+      salesByDay,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Generic CRUD helper ----------
+// Builds GET list / POST / PUT /:id / DELETE /:id for a model.
+function crud(path, Model, key, prepare, plural) {
+  // GET /api/admin/<path>
+  router.get("/" + path, async (req, res, next) => {
+    try {
+      const sort = Model.schema.path("sortOrder") ? { sortOrder: 1 } : { createdAt: -1 };
+      const items = await Model.find().sort(sort);
+      res.json({ [plural || key + "s"]: items });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /api/admin/<path>
+  router.post("/" + path, async (req, res, next) => {
+    try {
+      const data = prepare ? await prepare({ ...req.body }) : req.body;
+      const item = await Model.create(data);
+      res.status(201).json({ [key]: item });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // PUT /api/admin/<path>/:id
+  router.put("/" + path + "/:id", async (req, res, next) => {
+    try {
+      const data = prepare ? await prepare({ ...req.body }, req.params.id) : req.body;
+      delete data._id;
+      const item = await Model.findByIdAndUpdate(req.params.id, data, {
+        new: true,
+        runValidators: true,
+      });
+      if (!item) return res.status(404).json({ message: key + " not found" });
+      res.json({ [key]: item });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // DELETE /api/admin/<path>/:id
+  router.delete("/" + path + "/:id", async (req, res, next) => {
+    try {
+      const item = await Model.findByIdAndDelete(req.params.id);
+      if (!item) return res.status(404).json({ message: key + " not found" });
+      res.json({ message: key + " deleted" });
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
+// Make sure a slug is present and unique.
+async function uniqueSlug(Model, base, selfId) {
+  let slug = makeSlug(base) || "item";
+  let candidate = slug;
+  let n = 2;
+  while (true) {
+    const found = await Model.findOne({ slug: candidate });
+    if (!found || (selfId && found._id.toString() === selfId)) return candidate;
+    candidate = slug + "-" + n++;
+  }
+}
+
+crud("products", Product, "product", async (data, selfId) => {
+  data.slug = await uniqueSlug(Product, data.slug || data.nameEn || data.name, selfId);
+  data.price = Number(data.price) || 0;
+  data.oldPrice = Number(data.oldPrice) || 0;
+  data.bestSelling = data.bestSelling === true || data.bestSelling === "true";
+  data.isFeatured = data.isFeatured === true || data.isFeatured === "true";
+  if (data.image && (!data.images || data.images.length === 0)) {
+    data.images = [data.image];
+  }
+  return data;
+});
+
+crud(
+  "categories",
+  Category,
+  "category",
+  async (data, selfId) => {
+    data.slug = await uniqueSlug(Category, data.slug || data.nameEn || data.name, selfId);
+    return data;
+  },
+  "categories"
+);
+
+crud("banners", Banner, "banner");
+crud("coupons", Coupon, "coupon", async (data) => {
+  if (data.code) data.code = String(data.code).toUpperCase().trim();
+  return data;
+});
+
+// ---------- Orders ----------
+// GET /api/admin/orders?status=
+router.get("/orders", async (req, res, next) => {
+  try {
+    const filter = {};
+    if (req.query.status) filter.status = req.query.status;
+    const orders = await Order.find(filter).sort({ createdAt: -1 });
+    res.json({ orders });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PUT /api/admin/orders/:id  { status, paymentStatus }
+router.put("/orders/:id", async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    const { status, paymentStatus } = req.body;
+    const statuses = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+    const paymentStatuses = ["pending", "paid", "refunded"];
+
+    if (status && !statuses.includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+    if (paymentStatus && !paymentStatuses.includes(paymentStatus)) {
+      return res.status(400).json({ message: "Invalid paymentStatus" });
+    }
+
+    // Cancelling gives the stock back (only once).
+    if (status === "cancelled" && order.status !== "cancelled") {
+      for (const item of order.items) {
+        await Product.findByIdAndUpdate(item.product, { $inc: { stock: item.qty } });
+      }
+    }
+
+    if (status) order.status = status;
+    if (paymentStatus) order.paymentStatus = paymentStatus;
+    await order.save();
+
+    res.json({ order });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Customers ----------
+// GET /api/admin/customers
+router.get("/customers", async (req, res, next) => {
+  try {
+    const users = await User.find({ role: "customer" }).sort({ createdAt: -1 });
+    res.json({ customers: users.map(publicUser) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Settings ----------
+// PUT /api/admin/settings
+router.put("/settings", async (req, res, next) => {
+  try {
+    let settings = await Settings.findOne();
+    if (!settings) settings = new Settings(seedData.settings);
+
+    const fields = [
+      "shopName", "shopNameEn", "tagline", "manufacturer",
+      "phone", "whatsapp", "email", "address",
+      "facebook", "instagram", "youtube",
+      "deliveryDhaka", "deliveryOutside", "freeDeliveryAbove",
+      "popupEnabled",
+    ];
+    for (const field of fields) {
+      if (req.body[field] !== undefined) settings[field] = req.body[field];
+    }
+    settings.deliveryDhaka = Number(settings.deliveryDhaka) || 0;
+    settings.deliveryOutside = Number(settings.deliveryOutside) || 0;
+    settings.freeDeliveryAbove = Number(settings.freeDeliveryAbove) || 0;
+    settings.popupEnabled = settings.popupEnabled !== false;
+    await settings.save();
+    res.json({ settings });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Admin account (change own email / password) ----------
+// PUT /api/admin/account { currentPassword, newEmail?, newPassword?, name?, phone? }
+router.put("/account", async (req, res, next) => {
+  try {
+    const { currentPassword, newEmail, newPassword, name, phone } = req.body;
+    if (!currentPassword) {
+      return res.status(400).json({ message: "Current password is required" });
+    }
+    const admin = await User.findById(req.user._id).select("+password");
+    if (!admin || !(await admin.matchPassword(currentPassword))) {
+      return res.status(401).json({ message: "Current password is wrong" });
+    }
+    if (newEmail && newEmail.toLowerCase() !== admin.email) {
+      const taken = await User.findOne({ email: newEmail.toLowerCase() });
+      if (taken) return res.status(400).json({ message: "Email already in use" });
+      admin.email = newEmail.toLowerCase().trim();
+    }
+    if (newPassword) {
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+      admin.password = newPassword; // hashed by pre-save hook
+    }
+    if (name) admin.name = name;
+    if (phone) admin.phone = phone;
+    await admin.save();
+    res.json({ user: publicUser(admin), message: "Admin account updated" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+module.exports = router;

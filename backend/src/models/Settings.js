@@ -1,0 +1,25 @@
+const mongoose = require("mongoose");
+
+// Only one settings document exists for the whole shop.
+const settingsSchema = new mongoose.Schema(
+  {
+    shopName: { type: String, default: "খালেস প্রোডাক্ট" },
+    shopNameEn: { type: String, default: "Khales Product" },
+    tagline: { type: String, default: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা" },
+    manufacturer: { type: String, default: "Al-Hadi Group" },
+    facebook: { type: String, default: "https://www.facebook.com/profile.php?id=61576682864547" },
+    instagram: { type: String, default: "" },
+    youtube: { type: String, default: "" },
+    phone: { type: String, default: "01324-197067" },
+    whatsapp: { type: String, default: "01324197067" },
+    email: { type: String, default: "khalesproduct@gmail.com" },
+    address: { type: String, default: "পূর্ব রশিদাবাদ, কিশোরগঞ্জ" },
+    deliveryDhaka: { type: Number, default: 70 },
+    deliveryOutside: { type: Number, default: 130 },
+    freeDeliveryAbove: { type: Number, default: 2000 },
+    popupEnabled: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("Settings", settingsSchema);
