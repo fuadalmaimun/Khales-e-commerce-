@@ -6,9 +6,10 @@ import { apiFetch } from "@/lib/api";
 import { fallbackBanners } from "@/lib/data";
 import type { Banner, Settings } from "@/lib/types";
 
-// Promo popup (like ClothKn): shows immediately on site entry, once per page
-// load, a random banner each entry (different on reload/re-entry where
-// possible). Close via X / backdrop / Esc. NEVER on /admin pages.
+// Promo popup: shows ONCE per browser session / app entry only.
+// Reload inside the same session = NO popup (sessionStorage flag).
+// Close tab/app and re-enter = new session = popup shows again, random banner.
+// Close via X / backdrop / Esc. NEVER on /admin pages.
 // Admin controls: settings.popupEnabled (on/off) + per-banner showInPopup.
 export default function PromoPopup() {
   const pathname = usePathname();
@@ -19,6 +20,10 @@ export default function PromoPopup() {
   useEffect(() => {
     if (decidedRef.current) return;
     if (pathname.startsWith("/admin")) return; // never on admin; may show after leaving admin
+    // Session gate: reload in same session must NOT show popup again.
+    try {
+      if (sessionStorage.getItem("khales_popup_shown") === "1") { decidedRef.current = true; return; }
+    } catch { /* storage unavailable: show once this load */ }
     decidedRef.current = true;
 
     let cancelled = false;
@@ -59,6 +64,7 @@ export default function PromoPopup() {
         localStorage.setItem("khales_popup_last", pick.image);
       } catch { /* ignore */ }
 
+      try { sessionStorage.setItem("khales_popup_shown", "1"); } catch { /* ignore */ }
       setBanner(pick);
       setOpen(true);
     });

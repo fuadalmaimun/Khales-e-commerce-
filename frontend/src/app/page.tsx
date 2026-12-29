@@ -101,7 +101,7 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-4" aria-label="অফার ব্যানার">
         <Link href={wide.link || "/category/combo"}>
           <Image src={wide.image} alt={wide.title || "খালেস প্রোডাক্ট কম্বো অফার ব্যানার"}
-            width={1600} height={500} className="w-full aspect-[3/1] sm:aspect-auto sm:h-[220px] lg:h-[280px] rounded-2xl object-cover object-center" />
+            width={1600} height={500} className="w-full h-[200px] sm:h-[300px] lg:h-[380px] rounded-2xl object-contain object-center bg-cream" />
         </Link>
       </section>
 
