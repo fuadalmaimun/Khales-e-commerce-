@@ -77,17 +77,17 @@ const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingF
       { key: "topOfferLink", label: "Top offer bar link", placeholder: "/category/combo" },
       { key: "heroEnabled", label: "Hero slider (home top banners)", type: "checkbox" },
       { key: "wideBannerEnabled", label: "Wide offer banner (home middle)", type: "checkbox" },
-      { key: "appOfferEnabled", label: "App offer (inside app only)", type: "checkbox" },
+      { key: "appOfferEnabled", label: "App checkout coupon (inside app only)", type: "checkbox" },
     ],
   },
   {
-    title: "App Offer",
+    title: "App Checkout Coupon",
     icon: Smartphone,
-    note: "This offer shows only inside the app.",
+    note: "Shows only in the installed app checkout, above the coupon field. Website checkout does not show it, but the code still works if typed.",
     fields: [
-      { key: "appOfferTitle", label: "App offer title", placeholder: "অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
-      { key: "appOfferText", label: "App offer text", placeholder: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
-      { key: "appOfferCoupon", label: "App offer coupon code", placeholder: "KHALES10" },
+      { key: "appOfferTitle", label: "App coupon title (not shown on homepage)", placeholder: "অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
+      { key: "appOfferText", label: "App coupon text (checkout)", placeholder: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
+      { key: "appOfferCoupon", label: "App coupon code", placeholder: "KHALES10" },
     ],
   },
   {

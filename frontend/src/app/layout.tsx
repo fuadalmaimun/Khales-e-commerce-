@@ -57,14 +57,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="bn" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased pb-[4.75rem] md:pb-0">
         {/* Apply the saved language (lang/dir) before first paint so an
             English/Arabic visitor never sees a Bangla/LTR flash. The page
             is hidden only until hydration syncs React state (1.5s safety
-            reveal). /admin always stays Bangla/LTR. */}
+            reveal). /admin uses its own saved language the same way. */}
+        <Script id="khales-install-capture" strategy="beforeInteractive">
+          {`window.__khalesInstallEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__khalesInstallEvent=e;window.dispatchEvent(new Event('khales-install-ready'));});`}
+        </Script>
         <Script id="khales-lang-init" strategy="beforeInteractive">
-          {`(function(){try{if(location.pathname.indexOf('/admin')===0)return;var l=localStorage.getItem('khales_lang');if(l==='en'||l==='ar'){var d=document.documentElement;d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.dataset.lang=l;d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},1500);}}catch(e){}})();`}
+          {`(function(){try{var a=location.pathname.indexOf('/admin')===0;var l=localStorage.getItem(a?'khales_admin_lang':'khales_lang');if(l==='bn'||l==='ar'){var d=document.documentElement;d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.dataset.lang=l;d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},1500);}}catch(e){}})();`}
         </Script>
         <LanguageProvider>
         <AuthProvider>

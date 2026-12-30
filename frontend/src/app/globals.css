@@ -17,18 +17,24 @@ input, select, textarea {
 }
 img { max-width: 100%; }
 
-.field {
-  @apply w-full min-w-0 text-base border border-gray-300 rounded-xl px-4 py-2.5 outline-none focus:border-leaf focus:ring-2 focus:ring-mint;
+/* In @layer components so Tailwind utilities (flex, w-full…) can override.
+   Unlayered rules beat utilities and broke icon+text button layout. */
+@layer components {
+  .field {
+    @apply w-full min-w-0 text-base border border-gray-300 rounded-xl px-4 py-2.5 outline-none focus:border-leaf focus:ring-2 focus:ring-mint;
+  }
+  .label {
+    @apply block text-sm font-semibold text-gray-700 mb-1;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 text-center min-h-[48px] py-3 px-6 rounded-full bg-leaf text-white font-bold leading-tight hover:bg-deep transition disabled:opacity-50;
+  }
+  .btn-mustard {
+    @apply inline-flex items-center justify-center gap-2 text-center min-h-[48px] py-3 px-6 rounded-full bg-mustard text-gray-900 font-bold leading-tight hover:brightness-95 transition disabled:opacity-50;
+  }
 }
-.label {
-  @apply block text-sm font-semibold text-gray-700 mb-1;
-}
-.btn-primary {
-  @apply inline-block text-center py-3 px-6 rounded-full bg-leaf text-white font-bold hover:bg-deep transition disabled:opacity-50;
-}
-.btn-mustard {
-  @apply inline-block text-center py-3 px-6 rounded-full bg-mustard text-gray-900 font-bold hover:brightness-95 transition disabled:opacity-50;
-}
+/* Button icons never shrink or drop to their own line */
+button svg, a svg { flex-shrink: 0; }
 
 @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
 
@@ -48,3 +54,20 @@ html[dir="rtl"] input[type="password"] {
   direction: ltr;
   text-align: left;
 }
+
+/* --- Admin panel Arabic RTL: flip physical utilities inside admin --- */
+[data-admin-lang="ar"] .text-left { text-align: right; }
+[data-admin-lang="ar"] .text-right { text-align: left; }
+[data-admin-lang="ar"] [class~="ml-auto"] { margin-left: 0; margin-right: auto; }
+[data-admin-lang="ar"] [class~="mr-2"] { margin-right: 0; margin-left: 0.5rem; }
+[data-admin-lang="ar"] [class~="ml-1.5"] { margin-left: 0; margin-right: 0.375rem; }
+[data-admin-lang="ar"] [class~="left-3"] { left: auto; right: 0.75rem; }
+[data-admin-lang="ar"] [class~="left-3.5"] { left: auto; right: 0.875rem; }
+[data-admin-lang="ar"] [class~="right-0"] { right: auto; left: 0; }
+[data-admin-lang="ar"] [class~="pl-9"] { padding-left: 0.75rem; padding-right: 2.25rem; }
+[data-admin-lang="ar"] [class~="pl-11"] { padding-left: 1rem; padding-right: 2.75rem; }
+[data-admin-lang="ar"] [class~="pr-4"] { padding-right: 1rem; }
+[data-admin-lang="ar"] input, [data-admin-lang="ar"] select, [data-admin-lang="ar"] textarea { text-align: right; }
+[data-admin-lang="ar"] input[inputmode="tel"], [data-admin-lang="ar"] input[type="email"],
+[data-admin-lang="ar"] input[type="password"], [data-admin-lang="ar"] input[type="url"],
+[data-admin-lang="ar"] input[type="number"] { direction: ltr; text-align: left; }

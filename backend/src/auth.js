@@ -217,6 +217,11 @@ async function initAuth() {
         create: {
           after: async (user) => {
             await ensureLegacyUser(user);
+            try {
+              require("./push").notify("admin_new_customer",
+                { title: "খালেস Admin — নতুন কাস্টমার 👤", body: `${user.name || ""} (${user.email || ""}) অ্যাকাউন্ট খুলেছেন।`, url: "/admin/customers" },
+                { kind: "admins" }).catch(() => {});
+            } catch { /* push optional */ }
           },
         },
         update: {

@@ -1,5 +1,6 @@
 "use client";
 import { ArrowRight, X } from "lucide-react";
+import { bannerIn, bannerSize } from "@/lib/types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -52,7 +53,7 @@ export default function PromoPopup() {
       if (!popupEnabled) return;
 
       const active = banners.filter((b) => b.image && b.isActive !== false);
-      const pool = active.filter((b) => b.placement === "popup" || b.showInPopup === true);
+      const pool = active.filter((b) => bannerIn(b, "popup"));
       const choices = pool.length ? pool : active; // fallback to hero banners
       if (!choices.length) return;
 
@@ -87,7 +88,7 @@ export default function PromoPopup() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("promo.aria")}>
       <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} aria-hidden />
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-[92vw] sm:max-w-sm max-h-[88dvh] overflow-y-auto">
+      <div style={{ maxWidth: bannerSize(banner, "popup") === "small" ? 340 : bannerSize(banner, "popup") === "large" ? 560 : 420 }} className="relative bg-white rounded-3xl shadow-2xl w-[92vw] max-h-[88dvh] overflow-y-auto">
         <button onClick={() => setOpen(false)} aria-label={t("promo.close")}
           className="absolute top-2 end-2 z-10 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70">
           <X className="w-5 h-5" aria-hidden />
@@ -95,7 +96,7 @@ export default function PromoPopup() {
         <Link href={banner.link || "/"} onClick={() => setOpen(false)} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={banner.image} alt={banner.title || t("promo.aria")}
-            className="w-full h-auto max-h-[45dvh] sm:max-h-[55vh] object-cover" />
+            className="w-full h-auto max-h-[45dvh] sm:max-h-[55vh] object-contain bg-white" />
           <span className="block text-center py-3.5 px-4">
             {banner.title && <span className="block font-extrabold text-deep">{banner.title}</span>}
             <span className="inline-flex items-center gap-2 mt-2 bg-leaf text-white font-bold px-6 py-2 rounded-full">{t("common.seeOffer")}<ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden /></span>

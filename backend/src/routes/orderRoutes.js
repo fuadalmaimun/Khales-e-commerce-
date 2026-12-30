@@ -6,6 +6,7 @@ const { protect, optionalAuth } = require("../middleware/auth");
 const { makeOrderId, BLOCKED_MESSAGE } = require("../utils/helpers");
 const { checkCoupon } = require("../utils/coupon");
 const seedData = require("../seedData");
+const { notify, notifyOrderStatus } = require("../push");
 
 const router = express.Router();
 
@@ -132,6 +133,21 @@ router.post("/", optionalAuth, async (req, res, next) => {
       couponCode: usedCoupon,
     });
 
+    // Push: customer order-placed + admin new order + stock alerts.
+    notifyOrderStatus(order).catch(() => {});
+    notify("admin_new_order",
+      { title: "খালেস Admin — নতুন অর্ডার 🛒", body: `${order.orderId} — ${customer.name}, ৳${total} (${method.toUpperCase()})`, url: "/admin/orders" },
+      { kind: "admins" }).catch(() => {});
+    for (const item of orderItems) {
+      const prod = await Product.findById(item.product).select("name nameEn stock").lean().catch(() => null);
+      if (!prod) continue;
+      if (prod.stock <= 0) notify("admin_out_of_stock",
+        { title: "খালেস Admin — স্টক শেষ ⚠️", body: `${prod.nameEn || prod.name} এর স্টক শেষ হয়ে গেছে।`, url: "/admin/products" },
+        { kind: "admins" }).catch(() => {});
+      else if (prod.stock <= 5) notify("admin_low_stock",
+        { title: "খালেস Admin — স্টক কম ⚠️", body: `${prod.nameEn || prod.name}: মাত্র ${prod.stock}টি বাকি।`, url: "/admin/products" },
+        { kind: "admins" }).catch(() => {});
+    }
     res.status(201).json({ order });
   } catch (err) {
     // Give stock back if the order could not be created.

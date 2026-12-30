@@ -1,7 +1,7 @@
 /* Khales PWA service worker — Workbox-style runtime caching strategies
    (precache app shell, NetworkFirst pages/API, CacheFirst images,
    StaleWhileRevalidate catalog). Registered via workbox-window. */
-const VERSION = "khales-v3";
+const VERSION = "khales-v4";
 const SHELL = `${VERSION}-shell`;
 const PAGES = `${VERSION}-pages`;
 const IMAGES = `${VERSION}-images`;
@@ -100,6 +100,8 @@ self.addEventListener("push", (e) => {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     data: { url: data.url || "/" },
+    tag: data.type || "khales",
+    vibrate: [100, 50, 100],
   }));
 });
 

@@ -19,7 +19,7 @@ export const statusLabel: Record<string, string> = {
 
 const STATUS_KEYS: Record<string, I18nKey> = {
   pending: "status.pending", confirmed: "status.confirmed",
-  processing: "status.processing", shipped: "status.shipped",
+  processing: "status.processing", shipped: "status.shipped", out_for_delivery: "status.out_for_delivery",
   delivered: "status.delivered", cancelled: "status.cancelled",
 };
 

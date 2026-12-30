@@ -47,8 +47,19 @@ app.use("/api", publicRoutes); // categories, banners, settings, coupons
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 
 // Central error handler
+let lastErrorNotify = 0;
 app.use((err, req, res, next) => {
   console.error(err);
+  // Admin system-error push, throttled to once per 30 minutes.
+  if (!err.status && Date.now() - lastErrorNotify > 30 * 60e3) {
+    lastErrorNotify = Date.now();
+    try {
+      require("./push").notify("admin_system_error",
+        { title: "খালেস Admin — সিস্টেম এরর ⚠️", body: `${req.method} ${req.path}: ${String(err.message || err).slice(0, 120)}`, url: "/admin/notifications" },
+        { kind: "admins" }).catch(() => {});
+    } catch { /* ignore */ }
+  }
+  if (err.status) return res.status(err.status).json({ message: err.message });
   if (err.code === 11000) {
     return res.status(400).json({ message: "Duplicate value: " + Object.keys(err.keyValue || {}).join(", ") });
   }

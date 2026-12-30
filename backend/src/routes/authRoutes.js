@@ -8,6 +8,7 @@ const { protect } = require("../middleware/auth");
 const { createToken } = require("../utils/token");
 const { publicUser, BLOCKED_MESSAGE } = require("../utils/helpers");
 const { ensureAuthUser, updateAuthAccount } = require("../authSync");
+const { notify } = require("../push");
 
 const router = express.Router();
 
@@ -30,6 +31,9 @@ router.post("/register", async (req, res, next) => {
     await ensureAuthUser(withHash.toObject()).catch((err) =>
       console.error("Better Auth mirror failed:", err.message)
     );
+    notify("admin_new_customer",
+      { title: "খালেস Admin — নতুন কাস্টমার 👤", body: `${name} (${email}) অ্যাকাউন্ট খুলেছেন।`, url: "/admin/customers" },
+      { kind: "admins" }).catch(() => {});
     res.status(201).json({ token: createToken(user._id), user: publicUser(user) });
   } catch (err) {
     next(err);

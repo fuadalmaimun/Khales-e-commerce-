@@ -7,7 +7,7 @@ import { taka } from "@/lib/data";
 
 export default function CartDrawer() {
   const { items, subtotal, drawerOpen, setDrawerOpen, updateQty, removeFromCart } = useCart();
-  const { t } = useLanguage();
+  const { t, localName } = useLanguage();
   if (!drawerOpen) return null;
 
   return (
@@ -30,11 +30,11 @@ export default function CartDrawer() {
               <div className="w-14 h-14 rounded-lg bg-mint flex items-center justify-center text-3xl shrink-0 overflow-hidden">
                 {item.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={item.image} alt={localName(item)} className="w-full h-full object-cover" />
                  ) : (<Package className="w-7 h-7 text-leaf/60" aria-hidden />)}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm leading-snug">{item.name}</p>
+                <p className="font-semibold text-sm leading-snug">{localName(item)}</p>
                 <p className="text-leaf font-bold">{taka(item.price)}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <button aria-label={t("common.decrease")} onClick={() => updateQty(item.productId, item.qty - 1)} className="w-7 h-7 rounded-full bg-mint flex items-center justify-center"><Minus className="w-4 h-4" aria-hidden /></button>

@@ -2,11 +2,11 @@
 // Prices are placeholders — change them later from the admin panel.
 
 const categories = [
-  { name: "সরিষার তেল", nameEn: "Mustard Oil", slug: "mustard-oil", image: "/images/cover.jpg", sortOrder: 1 },
-  { name: "মসলা গুঁড়া", nameEn: "Spice Powder", slug: "spice-powder", image: "/images/banner-spices.jpg", sortOrder: 2 },
-  { name: "আটা ও চালের গুঁড়া", nameEn: "Flour", slug: "flour", image: "/images/products-group.jpg", sortOrder: 3 },
-  { name: "স্পেশাল তেল", nameEn: "Special Oil", slug: "special-oil", image: "/images/banner-oils.jpg", sortOrder: 4 },
-  { name: "কম্বো অফার", nameEn: "Combo Offer", slug: "combo", image: "/images/banner-wide.jpg", sortOrder: 5 },
+  { name: "সরিষার তেল", nameEn: "Mustard Oil", slug: "mustard-oil", nameAr: "زيت الخردل", image: "/images/cover.jpg", sortOrder: 1 },
+  { name: "মসলা গুঁড়া", nameEn: "Spice Powder", slug: "spice-powder", nameAr: "مسحوق التوابل", image: "/images/banner-spices.jpg", sortOrder: 2 },
+  { name: "আটা ও চালের গুঁড়া", nameEn: "Flour", slug: "flour", nameAr: "الدقيق ودقيق الأرز", image: "/images/products-group.jpg", sortOrder: 3 },
+  { name: "স্পেশাল তেল", nameEn: "Special Oil", slug: "special-oil", nameAr: "زيوت خاصة", image: "/images/banner-oils.jpg", sortOrder: 4 },
+  { name: "কম্বো অফার", nameEn: "Combo Offer", slug: "combo", nameAr: "عرض كومبو", image: "/images/banner-wide.jpg", sortOrder: 5 },
 ];
 
 function product(p) {
@@ -19,6 +19,8 @@ function product(p) {
     rating: 0,
     numReviews: 0,
     reviews: [],
+    descriptionEn: "Pure, natural product from Khales Product — no chemicals or adulteration. Cash on delivery nationwide.",
+    descriptionAr: "منتج طبيعي نقي من خالص برودكت — بدون مواد كيميائية أو غش. الدفع عند الاستلام في جميع أنحاء البلاد.",
     ...p,
   };
 }
@@ -29,6 +31,7 @@ const products = [
     name: "খাঁটি সরিষার তেল ২৫০ মি.লি.",
     nameEn: "Pure Mustard Oil 250ml",
     slug: "mustard-oil-250ml",
+    nameAr: "زيت خردل نقي ٢٥٠ مل",
     bestSelling: true,
     category: "mustard-oil",
     price: 95,
@@ -42,6 +45,7 @@ const products = [
     name: "খাঁটি সরিষার তেল ৫০০ মি.লি.",
     nameEn: "Pure Mustard Oil 500ml",
     slug: "mustard-oil-500ml",
+    nameAr: "زيت خردل نقي ٥٠٠ مل",
     bestSelling: true,
     category: "mustard-oil",
     price: 180,
@@ -55,6 +59,7 @@ const products = [
     name: "খাঁটি সরিষার তেল ১ লিটার",
     nameEn: "Pure Mustard Oil 1L",
     slug: "mustard-oil-1l",
+    nameAr: "زيت خردل نقي ١ لتر",
     bestSelling: true,
     category: "mustard-oil",
     price: 340,
@@ -69,6 +74,7 @@ const products = [
     name: "খাঁটি সরিষার তেল ২ লিটার",
     nameEn: "Pure Mustard Oil 2L",
     slug: "mustard-oil-2l",
+    nameAr: "زيت خردل نقي ٢ لتر",
     bestSelling: true,
     category: "mustard-oil",
     price: 660,
@@ -83,6 +89,7 @@ const products = [
     name: "খাঁটি সরিষার তেল ৫ লিটার",
     nameEn: "Pure Mustard Oil 5L",
     slug: "mustard-oil-5l",
+    nameAr: "زيت خردل نقي ٥ لتر",
     bestSelling: true,
     category: "mustard-oil",
     price: 1500,
@@ -98,6 +105,7 @@ const products = [
     name: "খালেস কম্বো অফার প্যাক",
     nameEn: "Khales Combo Pack",
     slug: "khales-combo-pack",
+    nameAr: "حزمة كومبو زيت الخردل",
     category: "combo",
     price: 999,
     oldPrice: 1290,
@@ -114,6 +122,7 @@ const products = [
     name: "হলুদের গুঁড়া ৫০০ গ্রাম",
     nameEn: "Turmeric Powder 500g",
     slug: "turmeric-powder-500g",
+    nameAr: "مسحوق الكركم ٥٠٠ غرام",
     bestSelling: true,
     category: "spice-powder",
     price: 290,
@@ -128,6 +137,7 @@ const products = [
     name: "মরিচের গুঁড়া ৫০০ গ্রাম",
     nameEn: "Chilli Powder 500g",
     slug: "chilli-powder-500g",
+    nameAr: "مسحوق الفلفل الحار ٥٠٠ غرام",
     bestSelling: true,
     category: "spice-powder",
     price: 375,
@@ -141,6 +151,7 @@ const products = [
     name: "ধনিয়ার গুঁড়া ৫০০ গ্রাম",
     nameEn: "Coriander Powder 500g",
     slug: "coriander-powder-500g",
+    nameAr: "مسحوق الكزبرة ٥٠٠ غرام",
     bestSelling: true,
     category: "spice-powder",
     price: 250,
@@ -154,6 +165,7 @@ const products = [
     name: "জিরার গুঁড়া ২৫০ গ্রাম",
     nameEn: "Cumin Powder 250g",
     slug: "cumin-powder-250g",
+    nameAr: "مسحوق الكمون ٢٥٠ غرام",
     category: "spice-powder",
     price: 280,
     oldPrice: 330,
@@ -166,6 +178,7 @@ const products = [
     name: "পাঁচ ফোড়ন ২৫০ গ্রাম",
     nameEn: "Panch Phoron 250g",
     slug: "panch-phoron-250g",
+    nameAr: "بانش فورون ٢٥٠ غرام",
     category: "spice-powder",
     price: 180,
     oldPrice: 220,
@@ -180,6 +193,7 @@ const products = [
     name: "চালের গুঁড়া ১ কেজি",
     nameEn: "Rice Flour 1kg",
     slug: "rice-flour-1kg",
+    nameAr: "دقيق الأرز ١ كجم",
     category: "flour",
     price: 130,
     oldPrice: 160,
@@ -192,6 +206,7 @@ const products = [
     name: "লাল আটা ২ কেজি",
     nameEn: "Red Flour 2kg",
     slug: "red-flour-2kg",
+    nameAr: "دقيق القمح الأحمر ٢ كجم",
     category: "flour",
     price: 160,
     oldPrice: 200,
@@ -207,6 +222,7 @@ const products = [
     name: "তিলের তেল ২৫০ মি.লি.",
     nameEn: "Sesame Oil 250ml",
     slug: "sesame-oil-250ml",
+    nameAr: "زيت السمسم ٢٥٠ مل",
     category: "special-oil",
     price: 380,
     oldPrice: 450,
@@ -220,6 +236,7 @@ const products = [
     name: "কালোজিরার তেল ১০০ মি.লি.",
     nameEn: "Black Seed Oil 100ml",
     slug: "black-seed-oil-100ml",
+    nameAr: "زيت حبة البركة ١٠٠ مل",
     category: "special-oil",
     price: 290,
     oldPrice: 350,
@@ -233,6 +250,7 @@ const products = [
     name: "নারিকেলের তেল ২৫০ মি.লি.",
     nameEn: "Coconut Oil 250ml",
     slug: "coconut-oil-250ml",
+    nameAr: "زيت جوز الهند ٢٥٠ مل",
     category: "special-oil",
     price: 280,
     oldPrice: 330,
@@ -245,11 +263,11 @@ const products = [
 ];
 
 const banners = [
-  { title: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1, placement: "hero", showInPopup: true },
-  { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, placement: "hero", showInPopup: true },
-  { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, placement: "hero", showInPopup: true },
-  { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, placement: "wide", showInPopup: false },
-  { title: "খালেস প্রোডাক্ট — সব পণ্য একসাথে", image: "/images/products-group.jpg", link: "/category/mustard-oil", sortOrder: 1, placement: "hero-right", showInPopup: false },
+  { title: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1, placement: "hero", placements: ["hero"], showInPopup: true },
+  { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, placement: "hero", placements: ["hero"], showInPopup: true },
+  { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, placement: "hero", placements: ["hero"], showInPopup: true },
+  { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, placement: "wide", placements: ["wide"], showInPopup: false },
+  { title: "খালেস প্রোডাক্ট — সব পণ্য একসাথে", image: "/images/products-group.jpg", link: "/category/mustard-oil", sortOrder: 1, placement: "hero-right", placements: ["hero-right"], showInPopup: false },
 ];
 
 const coupons = [
@@ -272,6 +290,20 @@ const settings = {
   deliveryOutside: 130,
   freeDeliveryAbove: 2000,
   popupEnabled: true,
+  firebaseConfig: {
+    "apiKey": "AIzaSyCTmeNJ5MG-hVgO5SUUez63IfU8mZwgNt0",
+    "authDomain": "khales-product.firebaseapp.com",
+    "projectId": "khales-product",
+    "storageBucket": "khales-product.firebasestorage.app",
+    "messagingSenderId": "336090075582",
+    "appId": "1:336090075582:web:d4359439ebaca15ccaa9ef",
+    "vapidKey": "BBHcZrL_btAr9z5CyrMTAkQxv9QFTK2flH-42AYmVKR7Hz4YfyVNADZ5raUv2uWxkQ7SJZq-LKh_VcCux_7jRrs"
+  },
 };
 
 module.exports = { categories, products, banners, coupons, settings };
+
+module.exports.productNameAr = {"mustard-oil-250ml": "زيت خردل نقي ٢٥٠ مل", "mustard-oil-500ml": "زيت خردل نقي ٥٠٠ مل", "mustard-oil-1l": "زيت خردل نقي ١ لتر", "mustard-oil-2l": "زيت خردل نقي ٢ لتر", "mustard-oil-5l": "زيت خردل نقي ٥ لتر", "khales-combo-pack": "حزمة كومبو زيت الخردل", "mustard-oil-combo": "حزمة كومبو زيت الخردل", "turmeric-powder-500g": "مسحوق الكركم ٥٠٠ غرام", "chilli-powder-500g": "مسحوق الفلفل الحار ٥٠٠ غرام", "coriander-powder-500g": "مسحوق الكزبرة ٥٠٠ غرام", "cumin-powder-250g": "مسحوق الكمون ٢٥٠ غرام", "panch-phoron-250g": "بانش فورون ٢٥٠ غرام", "rice-flour-1kg": "دقيق الأرز ١ كجم", "red-flour-2kg": "دقيق القمح الأحمر ٢ كجم", "sesame-oil-250ml": "زيت السمسم ٢٥٠ مل", "black-seed-oil-100ml": "زيت حبة البركة ١٠٠ مل", "coconut-oil-250ml": "زيت جوز الهند ٢٥٠ مل"};
+module.exports.categoryNameAr = {"mustard-oil": "زيت الخردل", "spice-powder": "مسحوق التوابل", "flour": "الدقيق ودقيق الأرز", "special-oil": "زيوت خاصة", "combo": "عرض كومبو"};
+module.exports.descriptionEn = "Pure, natural product from Khales Product \u2014 no chemicals or adulteration. Cash on delivery nationwide.";
+module.exports.descriptionAr = "منتج طبيعي نقي من خالص برودكت — بدون مواد كيميائية أو غش. الدفع عند الاستلام في جميع أنحاء البلاد.";

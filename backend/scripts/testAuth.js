@@ -7,9 +7,9 @@
 // password, admin account change and sign-out.
 process.env.NODE_ENV = "production";
 process.env.ADMIN_EMAIL = "khales12@gmail.com";
-process.env.ADMIN_PASSWORD = "AdminTest123";
+process.env.ADMIN_PASSWORD = "test-admin-password";
 process.env.ADMIN_NAME = "Admin";
-process.env.BETTER_AUTH_SECRET = "x7Kp9Qw2Zr8Vm4Nb6Hs3Td5Yf1Gj0Lc9Ae";
+process.env.BETTER_AUTH_SECRET = "test-only-secret-do-not-use-in-production";
 delete process.env.RESEND_API_KEY; // forgot-password must degrade gracefully
 delete process.env.CLIENT_URL;
 

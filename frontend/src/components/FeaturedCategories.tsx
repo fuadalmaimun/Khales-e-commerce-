@@ -79,8 +79,7 @@ export default function FeaturedCategories({ categories }: { categories: Categor
               <span className="font-bold text-deep mt-2.5 text-sm sm:text-base leading-snug flex items-center justify-center gap-1.5">
                 <CategoryIcon slug={c.slug} className="w-4 h-4 shrink-0 text-leaf" />{categoryNameFor(lang, c)}
               </span>
-              {lang === "bn" && c.nameEn && <span className="text-xs text-gray-500 block mt-0.5">{c.nameEn}</span>}
-            </Link>
+                          </Link>
           );
         })}
       </div>

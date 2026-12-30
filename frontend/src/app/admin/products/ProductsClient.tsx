@@ -53,6 +53,9 @@ export default function ProductsClient() {
       fields={[
         { key: "name", label: "Product name (Bangla)", required: true, placeholder: "খাঁটি সরিষার তেল ১ লিটার" },
         { key: "nameEn", label: "Product name (English)", placeholder: "Pure Mustard Oil 1L" },
+        { key: "nameAr", label: "Product name (Arabic)", placeholder: "زيت خردل نقي ١ لتر" },
+        { key: "descriptionEn", label: "Description (English)", type: "textarea" },
+        { key: "descriptionAr", label: "Description (Arabic)", type: "textarea" },
         { key: "slug", label: "Slug (URL)", placeholder: "mustard-oil-1l", help: "Leave empty to make it from the name." },
         {
           key: "category",

@@ -65,7 +65,6 @@ export default function WhatsAppFloat() {
   // Close on click/tap outside the card, or on Esc (focus back to the button).
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
     const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
@@ -98,6 +97,8 @@ export default function WhatsAppFloat() {
     // Above the mobile bottom nav (incl. safe-area), clear of the cart tab.
     <div
       ref={rootRef}
+      onMouseEnter={() => { if (window.matchMedia("(hover: hover)").matches) setOpen(true); }}
+      onMouseLeave={() => { if (window.matchMedia("(hover: hover)").matches) setOpen(false); }}
       className="fixed bottom-[calc(5.25rem_+_env(safe-area-inset-bottom))] md:bottom-6 end-3 md:end-4 z-50 flex flex-col items-end gap-3"
     >
       {open && (

@@ -2,6 +2,9 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const { protect } = require("../middleware/auth");
+const seedData = require("../seedData");
+const { searchProducts } = require("../utils/search");
+const { notify } = require("../push");
 
 const router = express.Router();
 
@@ -15,10 +18,6 @@ router.get("/", async (req, res, next) => {
     const filter = {};
     if (category) filter.category = category;
     if (bestSelling === "true") filter.bestSelling = true;
-    if (search) {
-      const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      filter.$or = [{ name: regex }, { nameEn: regex }, { description: regex }];
-    }
 
     let sortBy = { bestSelling: -1, isFeatured: -1, createdAt: -1 };
     if (sort === "price-asc") sortBy = { price: 1 };
@@ -30,11 +29,21 @@ router.get("/", async (req, res, next) => {
       { description: /নিজস্ব মেশিনে তৈরি / },
       [{ $set: { description: { $replaceAll: { input: "$description", find: "নিজস্ব মেশিনে তৈরি ", replacement: "" } } } }]
     ).catch(() => {});
-    const total = await Product.countDocuments(filter);
-    const products = await Product.find(filter)
-      .sort(sortBy)
-      .skip((page - 1) * limit)
-      .limit(limit);
+    // Fill Arabic/English names+descriptions for seeded products (real DB update).
+    await Promise.all(Object.entries(seedData.productNameAr).map(([slug, nameAr]) =>
+      Product.updateOne({ slug, $or: [{ nameAr: { $exists: false } }, { nameAr: "" }] },
+        { $set: { nameAr, descriptionEn: seedData.descriptionEn, descriptionAr: seedData.descriptionAr } })
+    )).catch(() => {});
+    let all = await Product.find(filter).sort(sortBy).limit(500);
+    // Robust search (Bangla/Banglish/English/Arabic, synonyms, fuzzy) in memory:
+    // catalog is small, and Mongo regex cannot do transliteration matching.
+    if (search && String(search).trim()) {
+      all = searchProducts(all.map((d) => d.toObject()), String(search));
+      if (sort === "price-asc") all.sort((a, b) => a.price - b.price);
+      if (sort === "price-desc") all.sort((a, b) => b.price - a.price);
+    }
+    const total = all.length;
+    const products = all.slice((page - 1) * limit, page * limit);
 
     res.json({ products, total });
   } catch (err) {
@@ -100,6 +109,9 @@ router.post("/:id/reviews", protect, async (req, res, next) => {
       product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.numReviews;
 
     await product.save();
+    notify("admin_new_review",
+      { title: "খালেস Admin — নতুন রিভিউ ⭐", body: `${product.nameEn || product.name}: ${rating}★ — ${String(comment).slice(0, 100)}`, url: "/admin/reviews" },
+      { kind: "admins" }).catch(() => {});
     res.status(201).json({ product });
   } catch (err) {
     next(err);

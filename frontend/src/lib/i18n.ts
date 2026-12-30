@@ -7,9 +7,9 @@ export type Lang = "bn" | "en" | "ar";
 
 export const LANG_STORAGE_KEY = "khales_lang";
 export const LANGS: { code: Lang; label: string; aria: string }[] = [
-  { code: "bn", label: "BN", aria: "বাংলা" },
-  { code: "en", label: "EN", aria: "English" },
-  { code: "ar", label: "عربي", aria: "العربية" },
+  { code: "bn", label: "বাংলা", aria: "বাংলা" },
+  { code: "en", label: "English", aria: "English" },
+  { code: "ar", label: "العربية", aria: "العربية" },
 ];
 
 export const isLang = (v: unknown): v is Lang => v === "bn" || v === "en" || v === "ar";
@@ -192,6 +192,7 @@ const bn = {
   "checkout.sendMoneyHint": "{phone} নম্বরে Send Money করে TrxID নোটে লিখুন",
   "checkout.orderSummary": "অর্ডার সারাংশ",
   "checkout.couponPlaceholder": "কুপন কোড থাকলে লিখুন",
+  "checkout.appCouponText": "অ্যাপ থেকে অর্ডারে এই কুপন কোড ব্যবহার করুন",
   "checkout.couponAria": "কুপন কোড",
   "checkout.apply": "প্রয়োগ",
   "checkout.couponApplied": "কুপন প্রয়োগ হয়েছে — {amount} ছাড়!",
@@ -260,6 +261,7 @@ const bn = {
   "status.confirmed": "নিশ্চিত হয়েছে",
   "status.processing": "প্রস্তুত হচ্ছে",
   "status.shipped": "পাঠানো হয়েছে",
+  "status.out_for_delivery": "ডেলিভারির জন্য বের হয়েছে",
   "status.delivered": "ডেলিভারি সম্পন্ন",
   "status.cancelled": "বাতিল",
   "profile.admin": "অ্যাডমিন",
@@ -328,7 +330,12 @@ const bn = {
   "pwa.installTitle": "Khales App ইনস্টল করুন",
   "pwa.installText": "হোম স্ক্রিন থেকে অফলাইনেও কেনাকাটা",
   "pwa.installBtn": "Install App",
+  "pwa.iosInstall": "Share → Add to Home Screen",
   "pwa.enableNotifications": "অফার/অর্ডার নোটিফিকেশন চালু করুন",
+  "pwa.pushTitle": "নোটিফিকেশন চালু করুন 🔔",
+  "pwa.pushText": "অর্ডার আপডেট, অফার আর নতুন পণ্যের খবর সরাসরি ফোনে পান।",
+  "pwa.pushAllow": "Allow করুন",
+  "pwa.pushLater": "পরে",
   "whatsapp.aria": "WhatsApp-এ অর্ডার করুন — {phone}",
   "whatsapp.prefill": "আসসালামু আলাইকুম, আমি খালেস প্রোডাক্ট থেকে অর্ডার করতে চাই।",
   "hero.aria": "প্রধান ব্যানার",
@@ -520,6 +527,7 @@ const en: Record<I18nKey, string> = {
   "checkout.sendMoneyHint": "Send Money to {phone} and write the TrxID in the note",
   "checkout.orderSummary": "Order Summary",
   "checkout.couponPlaceholder": "Coupon code, if any",
+  "checkout.appCouponText": "Use this coupon code for your app order",
   "checkout.couponAria": "Coupon code",
   "checkout.apply": "Apply",
   "checkout.couponApplied": "Coupon applied — {amount} off!",
@@ -588,6 +596,7 @@ const en: Record<I18nKey, string> = {
   "status.confirmed": "Confirmed",
   "status.processing": "Processing",
   "status.shipped": "Shipped",
+  "status.out_for_delivery": "Out for Delivery",
   "status.delivered": "Delivered",
   "status.cancelled": "Cancelled",
   "profile.admin": "Admin",
@@ -656,7 +665,12 @@ const en: Record<I18nKey, string> = {
   "pwa.installTitle": "Install the Khales App",
   "pwa.installText": "Shop offline from your home screen",
   "pwa.installBtn": "Install App",
+  "pwa.iosInstall": "Share → Add to Home Screen",
   "pwa.enableNotifications": "Enable offer/order notifications",
+  "pwa.pushTitle": "Turn on notifications 🔔",
+  "pwa.pushText": "Get order updates, offers and new product news on your phone.",
+  "pwa.pushAllow": "Allow",
+  "pwa.pushLater": "Later",
   "whatsapp.aria": "Order on WhatsApp — {phone}",
   "whatsapp.prefill": "Assalamu alaikum, I want to order from Khales Product.",
   "hero.aria": "Main banner",
@@ -697,11 +711,12 @@ const CATEGORY_KEYS: Record<string, { name: I18nKey; desc: I18nKey }> = {
 
 export function categoryNameFor(
   lang: Lang,
-  cat: { slug: string; name?: string; nameEn?: string },
+  cat: { slug: string; name?: string; nameEn?: string; nameAr?: string },
 ): string {
   const known = CATEGORY_KEYS[cat.slug];
   if (known) return translate(lang, known.name);
   if (lang === "en" && cat.nameEn) return cat.nameEn;
+  if (lang === "ar" && cat.nameAr) return cat.nameAr;
   return cat.name || cat.slug;
 }
 
@@ -717,4 +732,21 @@ export function categoryDescFor(
     return translate(lang, known.desc);
   }
   return cat.description || "";
+}
+
+// Localized catalogue names (BN name / nameEn / nameAr), slug fallback for
+// the 16 seeded products so Arabic works even before DB migration.
+export const PRODUCT_NAME_AR: Record<string,string> = {"mustard-oil-250ml": "زيت خردل نقي ٢٥٠ مل", "mustard-oil-500ml": "زيت خردل نقي ٥٠٠ مل", "mustard-oil-1l": "زيت خردل نقي ١ لتر", "mustard-oil-2l": "زيت خردل نقي ٢ لتر", "mustard-oil-5l": "زيت خردل نقي ٥ لتر", "khales-combo-pack": "حزمة كومبو زيت الخردل", "mustard-oil-combo": "حزمة كومبو زيت الخردل", "turmeric-powder-500g": "مسحوق الكركم ٥٠٠ غرام", "chilli-powder-500g": "مسحوق الفلفل الحار ٥٠٠ غرام", "coriander-powder-500g": "مسحوق الكزبرة ٥٠٠ غرام", "cumin-powder-250g": "مسحوق الكمون ٢٥٠ غرام", "panch-phoron-250g": "بانش فورون ٢٥٠ غرام", "rice-flour-1kg": "دقيق الأرز ١ كجم", "red-flour-2kg": "دقيق القمح الأحمر ٢ كجم", "sesame-oil-250ml": "زيت السمسم ٢٥٠ مل", "black-seed-oil-100ml": "زيت حبة البركة ١٠٠ مل", "coconut-oil-250ml": "زيت جوز الهند ٢٥٠ مل"};
+export function localName(lang: Lang, item: {name?:string;nameEn?:string;nameAr?:string;slug?:string}): string {
+  if (lang === "en") return item.nameEn || item.name || "";
+  if (lang === "ar") return item.nameAr || (item.slug ? PRODUCT_NAME_AR[item.slug] : "") || item.nameEn || item.name || "";
+  return item.name || item.nameEn || "";
+}
+export function localField(lang: Lang, item: Record<string,unknown>, base: string): string {
+  const v = lang === "en" ? item[base+"En"] : lang === "ar" ? item[base+"Ar"] : item[base];
+  return String(v || item[base+"En"] || item[base] || "");
+}
+export function formatPrice(n: number, lang: Lang): string {
+  const locale = lang === "bn" ? "bn-BD" : lang === "ar" ? "ar-EG" : "en-US";
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(Number(n||0));
 }

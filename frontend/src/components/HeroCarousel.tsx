@@ -5,22 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
 import { fallbackBanners } from "@/lib/data";
-import type { Banner } from "@/lib/types";
+import { bannerBoxStyle, bannerIn, type Banner } from "@/lib/types";
+import BannerPicture from "@/components/BannerPicture";
 import { useSettings } from "@/lib/useSettings";
 
-// Homepage hero carousel.
-// - Banner size FIXED per breakpoint with object-contain so the WHOLE banner
-//   (all text) is always visible, never cropped / pushed up:
-//   mobile h-[230px], tablet sm:h-[340px], laptop lg:h-[430px], xl:h-[470px].
-//   A blurred copy of the same image fills the sides behind it.
-// - Drag: mouse left-button click-drag + touch swipe, threshold 50px,
-//   snap next/prev, live follow while dragging, click suppressed after drag.
-// - Arrows + dots, autoplay 4s, pause on hover/drag, resume after.
+// Homepage hero banners — Fuad 30 Dec exact spec:
+// max-width 1220px centred, 20px gap + equal 20px spacing, 16px radius,
+// EVERY banner box same aspect ratio 2/1, object-fit: contain so text/
+// logo/product never crops and never stretches, clean white behind.
+// Slider shows one full banner at a time, smooth 700ms transition.
+// Optional tablet/mobile uploads via <picture>, fallback main image.
+// Best uploads: desktop 1600x800, tablet 1400x700, mobile 1200x600.
 const fallbackSlides = fallbackBanners
-  .filter((b) => b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide")))
+  .filter((b) => bannerIn(b, "hero") || (!b.placement && !b.placements?.length && !b.image.includes("banner-wide")))
   .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
-const fallbackRight = fallbackBanners.find((b) => b.placement === "hero-right");
+const fallbackRight = fallbackBanners.find((b) => bannerIn(b, "hero-right"));
 
 export default function HeroCarousel() {
   const { t } = useLanguage();
@@ -40,10 +40,10 @@ export default function HeroCarousel() {
       .then((d) => {
         const list = (d.banners || [])
           .filter((b) => b.image && b.isActive !== false &&
-            (b.placement === "hero" || (!b.placement && !b.image.includes("banner-wide"))))
+            (bannerIn(b, "hero") || (!b.placement && !b.placements?.length && !b.image.includes("banner-wide"))))
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
         if (list.length) { setSlides(list); setIndex(0); }
-        const r = (d.banners || []).filter((b) => b.image && b.isActive !== false && b.placement === "hero-right")
+        const r = (d.banners || []).filter((b) => b.image && b.isActive !== false && bannerIn(b, "hero-right"))
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))[0];
         if (r) setRight(r);
       })
@@ -91,11 +91,12 @@ export default function HeroCarousel() {
 
   if (settings.heroEnabled === false) return null;
   return (
-    <div className="max-w-7xl mx-auto lg:px-4 lg:pt-4 grid lg:grid-cols-[2.3fr_1fr] gap-3 lg:gap-4 items-stretch">
+    <div className="mx-auto w-full max-w-[1220px] px-5 pt-5 grid lg:grid-cols-2 gap-5 items-start">
     <section
       dir="ltr"
       aria-label={t("hero.aria")}
-      className="group relative overflow-hidden select-none lg:rounded-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y min-w-0"
+      style={bannerBoxStyle(slides[index] || slides[0], "hero")}
+      className="group relative overflow-hidden select-none rounded-[16px] bg-white cursor-grab active:cursor-grabbing touch-pan-y min-w-0 w-full transition-[aspect-ratio] duration-700"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => { if (!dragging) setPaused(false); }}
       onPointerDown={onPointerDown}
@@ -112,14 +113,10 @@ export default function HeroCarousel() {
           <Link key={`${s.image}-${i}`} href={s.link || "/"} className="relative w-full shrink-0 block overflow-hidden"
             aria-hidden={i !== index} tabIndex={i === index ? 0 : -1} draggable={false}
             onClick={(e) => { if (movedRef.current) e.preventDefault(); }}>
-            {/* blurred fill so contain never leaves empty bars */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt="" aria-hidden draggable={false}
-              className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-xl opacity-60 pointer-events-none" />
-            {/* whole banner visible, text never cropped */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.image} alt={s.title || t("hero.bannerAlt")} draggable={false} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
-              className="relative w-full h-[190px] sm:h-[270px] lg:h-[330px] xl:h-[360px] object-contain object-center pointer-events-none" />
+            <span className="relative block w-full h-full bg-white" style={bannerBoxStyle(s, "hero")}>
+              <BannerPicture banner={s} alt={s.title || t("hero.bannerAlt")}
+                loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
+            </span>
           </Link>
         ))}
       </div>
@@ -142,10 +139,8 @@ export default function HeroCarousel() {
       )}
     </section>
     {right && (
-      <Link href={right.link || "/"} className="relative block overflow-hidden mx-3 sm:mx-4 lg:mx-0 rounded-3xl bg-deep min-h-[160px] lg:min-h-0" aria-label={right.title || t("hero.bannerAlt")}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={right.image} alt={right.title || t("hero.bannerAlt")} loading="eager" fetchPriority="high" decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center" />
+      <Link href={right.link || "/"} style={bannerBoxStyle(right, "hero-right")} className="relative block overflow-hidden rounded-[16px] bg-white w-full" aria-label={right.title || t("hero.bannerAlt")}>
+        <BannerPicture banner={right} alt={right.title || t("hero.bannerAlt")} loading="eager" fetchPriority="high" />
       </Link>
     )}
     </div>

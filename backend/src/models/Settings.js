@@ -26,7 +26,8 @@ const settingsSchema = new mongoose.Schema(
     topOfferText: { type: String, default: "" },
     topOfferLink: { type: String, default: "" },
     // Homepage sections + defaults (admin controlled).
-    defaultLanguage: { type: String, default: "bn", enum: ["bn", "en", "ar"] },
+    langDefaultEnMigrated: { type: Boolean, default: false },
+    defaultLanguage: { type: String, default: "en", enum: ["bn", "en", "ar"] },
     featuredCategoriesEnabled: { type: Boolean, default: true },
     topSellingEnabled: { type: Boolean, default: true },
     topSellingCount: { type: Number, default: 4 },
@@ -37,6 +38,9 @@ const settingsSchema = new mongoose.Schema(
     whatsappEnabled: { type: Boolean, default: true },
     appOfferTitle: { type: String, default: "📱 অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
     appOfferText: { type: String, default: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
+    firebaseConfig: { type: mongoose.Schema.Types.Mixed, default: {} },
+    pushToggles: { type: mongoose.Schema.Types.Mixed, default: {} },
+    pushTemplates: { type: mongoose.Schema.Types.Mixed, default: {} },
     appOfferCoupon: { type: String, default: "KHALES10" },
   },
   { timestamps: true }

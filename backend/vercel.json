@@ -1,1 +1,18 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/api/index.js" }] }
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/push/cron",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/push/cron",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}

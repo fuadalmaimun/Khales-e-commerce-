@@ -23,7 +23,7 @@ export default function WishlistPage() {
           <Link href="/search" className="btn-primary inline-flex items-center gap-2"><Search className="w-5 h-5" aria-hidden />{t("common.viewProducts")}</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {items.map((p) => <ProductCard key={p._id} product={p} />)}
         </div>
       )}

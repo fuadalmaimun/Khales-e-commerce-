@@ -1,11 +1,23 @@
 "use client";
-import { Mail, MapPin, MessageCircle, Phone, Truck, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { Mail, MapPin, MessageCircle, Phone, Send, Truck, type LucideIcon } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
 import { SHOP, taka } from "@/lib/data";
 import type { Settings } from "@/lib/types";
 
 export default function ContactClient({ settings: s }: { settings: Settings }) {
   const { t } = useLanguage();
+  const [form, setForm] = useState({ name: "", phone: "", message: "" });
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function sendMessage(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true);
+    try {
+      await apiFetch("/push/message", { method: "POST", body: JSON.stringify(form) });
+      setSent(true); setForm({ name: "", phone: "", message: "" });
+    } catch { /* keep form */ } finally { setBusy(false); }
+  }
   const phone = s.phone || SHOP.phone;
   const whatsapp = String(s.whatsapp || SHOP.whatsapp).replace(/\D/g, "");
   const cards: { icon: LucideIcon; title: string; value: string; href?: string; ltr?: boolean }[] = [
@@ -39,6 +51,16 @@ export default function ContactClient({ settings: s }: { settings: Settings }) {
           );
         })}
       </div>
+      <form onSubmit={sendMessage} className="bg-white border border-mint rounded-2xl p-5 mt-6">
+        <h2 className="font-extrabold text-deep text-lg flex items-center gap-2"><Send className="w-5 h-5 text-leaf" aria-hidden />Message us</h2>
+        {sent && <p className="text-leaf font-bold mt-2">✅ Message sent. We will reply soon, In Sha Allah.</p>}
+        <div className="grid sm:grid-cols-2 gap-3 mt-3">
+          <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className="border border-mint rounded-xl px-4 py-3 w-full" />
+          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (optional)" dir="ltr" className="border border-mint rounded-xl px-4 py-3 w-full" />
+        </div>
+        <textarea required rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Your message…" className="border border-mint rounded-xl px-4 py-3 w-full mt-3" />
+        <button disabled={busy} className="btn-primary mt-3 inline-flex items-center gap-2"><Send className="w-4 h-4" aria-hidden />Send message</button>
+      </form>
       <div className="bg-mint rounded-2xl p-5 mt-6 text-center">
         <p className="font-bold text-deep flex items-center justify-center gap-2">
           <Truck className="w-5 h-5 text-leaf" aria-hidden />{t("contact.deliveryInfo")}

@@ -7,7 +7,7 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const Settings = require("../models/Settings");
 const { protect, adminOnly } = require("../middleware/auth");
-const { sendPush } = require("../push");
+const { sendPush, notify, notifyOrderStatus } = require("../push");
 const { makeSlug, publicUser } = require("../utils/helpers");
 const seedData = require("../seedData");
 const bcrypt = require("bcryptjs");
@@ -418,7 +418,7 @@ router.get("/stats", async (req, res, next) => {
 
 // ---------- Generic CRUD helper ----------
 // Builds GET list / POST / PUT /:id / DELETE /:id for a model.
-function crud(path, Model, key, prepare, plural) {
+function crud(path, Model, key, prepare, plural, hooks = {}) {
   // GET /api/admin/<path>
   router.get("/" + path, async (req, res, next) => {
     try {
@@ -435,6 +435,7 @@ function crud(path, Model, key, prepare, plural) {
     try {
       const data = prepare ? await prepare({ ...req.body }) : req.body;
       const item = await Model.create(data);
+      if (hooks.onCreate) hooks.onCreate(item).catch(() => {});
       res.status(201).json({ [key]: item });
     } catch (err) {
       next(err);
@@ -446,11 +447,13 @@ function crud(path, Model, key, prepare, plural) {
     try {
       const data = prepare ? await prepare({ ...req.body }, req.params.id) : req.body;
       delete data._id;
+      const before = hooks.onUpdate ? await Model.findById(req.params.id).lean() : null;
       const item = await Model.findByIdAndUpdate(req.params.id, data, {
         new: true,
         runValidators: true,
       });
       if (!item) return res.status(404).json({ message: key + " not found" });
+      if (hooks.onUpdate && before) hooks.onUpdate(before, item).catch(() => {});
       res.json({ [key]: item });
     } catch (err) {
       next(err);
@@ -491,6 +494,40 @@ crud("products", Product, "product", async (data, selfId) => {
     data.images = [data.image];
   }
   return data;
+}, "products", {
+  onCreate: async (item) => {
+    await notify("new_product",
+      { title: "খালেস প্রোডাক্ট — নতুন পণ্য 🌿", body: `${item.name} — মাত্র ৳${item.price}। এখনই অর্ডার করুন!`, url: `/product/${item.slug}` },
+      { kind: "customers" });
+  },
+  onUpdate: async (before, item) => {
+    const url = `/product/${item.slug}`;
+    if ((before.stock || 0) <= 0 && item.stock > 0) {
+      await notify("back_in_stock",
+        { title: "খালেস প্রোডাক্ট — আবার স্টকে এসেছে ✅", body: `${item.name} আবার পাওয়া যাচ্ছে।`, url },
+        { kind: "customers" });
+      await notify("wishlist_offer",
+        { title: "খালেস প্রোডাক্ট — উইশলিস্টের পণ্য স্টকে 💚", body: `${item.name} আবার স্টকে এসেছে, অর্ডার করুন!`, url },
+        { kind: "wishlist", productId: item._id });
+    }
+    if (item.price < before.price) {
+      await notify("price_drop",
+        { title: "খালেস প্রোডাক্ট — দাম কমেছে 🔻", body: `${item.name}: ৳${before.price} থেকে এখন ৳${item.price}!`, url },
+        { kind: "customers" });
+      await notify("wishlist_offer",
+        { title: "খালেস প্রোডাক্ট — উইশলিস্টে অফার 💚", body: `${item.name} এর দাম কমে ৳${item.price} হয়েছে!`, url },
+        { kind: "wishlist", productId: item._id });
+    }
+    if (item.stock <= 0 && before.stock > 0) {
+      await notify("admin_out_of_stock",
+        { title: "খালেস Admin — স্টক শেষ ⚠️", body: `${item.nameEn || item.name} এর স্টক শেষ।`, url: "/admin/products" },
+        { kind: "admins" });
+    } else if (item.stock > 0 && item.stock <= 5 && before.stock > 5) {
+      await notify("admin_low_stock",
+        { title: "খালেস Admin — স্টক কম ⚠️", body: `${item.nameEn || item.name}: মাত্র ${item.stock}টি বাকি।`, url: "/admin/products" },
+        { kind: "admins" });
+    }
+  },
 });
 
 crud(
@@ -504,10 +541,33 @@ crud(
   "categories"
 );
 
-crud("banners", Banner, "banner");
+crud("banners", Banner, "banner", async (data) => {
+  const allowed = ["hero", "hero-right", "popup", "wide"];
+  let list = Array.isArray(data.placements) ? data.placements : data.placement ? [data.placement] : [];
+  list = [...new Set(list.filter((x) => allowed.includes(x)))];
+  if (data.showInPopup === true && !list.includes("popup")) list.push("popup");
+  if (!list.length) { const e = new Error("Select at least one place where this banner will show."); e.status = 400; throw e; }
+  data.placements = list;
+  data.placement = list[0]; // legacy sync
+  data.showInPopup = list.includes("popup");
+  // Banner size: only known presets/aspects, width 50-100% (0 = auto).
+  if (!["small", "medium", "large"].includes(data.size)) data.size = "";
+  if (!["21:9", "2:1", "16:9", "16:10", "3:2", "4:3", "1:1"].includes(data.aspect)) data.aspect = "";
+  const wp = Number(data.widthPercent) || 0;
+  data.widthPercent = wp ? Math.min(100, Math.max(50, Math.round(wp))) : 0;
+  return data;
+});
 crud("coupons", Coupon, "coupon", async (data) => {
   if (data.code) data.code = String(data.code).toUpperCase().trim();
   return data;
+}, "coupons", {
+  onCreate: async (item) => {
+    if (item.isActive === false) return;
+    const off = item.type === "percent" ? `${item.value}% ছাড়` : `৳${item.value} ছাড়`;
+    await notify("offer",
+      { title: "খালেস প্রোডাক্ট — নতুন অফার 🎁", body: `কুপন ${item.code} ব্যবহারে ${off}!`, url: "/" },
+      { kind: "customers" });
+  },
 });
 
 // ---------- Orders ----------
@@ -530,7 +590,7 @@ router.put("/orders/:id", async (req, res, next) => {
     if (!order) return res.status(404).json({ message: "Order not found" });
 
     const { status, paymentStatus } = req.body;
-    const statuses = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+    const statuses = ["pending", "confirmed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"];
     const paymentStatuses = ["pending", "paid", "refunded"];
 
     if (status && !statuses.includes(status)) {
@@ -548,16 +608,27 @@ router.put("/orders/:id", async (req, res, next) => {
     }
 
     const statusChanged = status && status !== order.status;
+    const paymentChanged = paymentStatus && paymentStatus !== order.paymentStatus;
     if (status) order.status = status;
     if (paymentStatus) order.paymentStatus = paymentStatus;
     await order.save();
     if (statusChanged) {
-      // Push notify the customer (no-op until VAPID keys are set).
-      sendPush({
-        title: "খালেস প্রোডাক্ট — অর্ডার আপডেট",
-        body: `আপনার অর্ডার ${order.orderId} এখন: ${status}`,
-        url: "/my-orders",
-      }, order.user || null).catch(() => {});
+      notifyOrderStatus(order).catch(() => {});
+      if (status === "cancelled") {
+        notify("admin_order_cancelled",
+          { title: "খালেস Admin — অর্ডার বাতিল ❌", body: `${order.orderId} বাতিল হয়েছে (৳${order.total})।`, url: "/admin/orders" },
+          { kind: "admins" }).catch(() => {});
+      }
+    }
+    if (paymentChanged) {
+      notify("admin_payment",
+        { title: "খালেস Admin — পেমেন্ট আপডেট 💰", body: `${order.orderId}: পেমেন্ট এখন ${paymentStatus} (৳${order.total})।`, url: "/admin/orders" },
+        { kind: "admins" }).catch(() => {});
+      if (order.user && paymentStatus === "paid") {
+        notify("offer",
+          { title: "খালেস প্রোডাক্ট — পেমেন্ট পেয়েছি ✅", body: `অর্ডার ${order.orderId} এর পেমেন্ট সম্পন্ন। ধন্যবাদ!`, url: "/my-orders" },
+          { kind: "user", userId: order.user }).catch(() => {});
+      }
     }
 
     res.json({ order });
@@ -704,7 +775,7 @@ router.put("/settings", async (req, res, next) => {
     settings.wideBannerEnabled = settings.wideBannerEnabled !== false;
     settings.appOfferEnabled = settings.appOfferEnabled !== false;
     settings.topOfferEnabled = settings.topOfferEnabled !== false;
-    if (!["bn", "en", "ar"].includes(settings.defaultLanguage)) settings.defaultLanguage = "bn";
+    if (!["bn", "en", "ar"].includes(settings.defaultLanguage)) settings.defaultLanguage = "en";
     settings.topSellingCount = Math.min(12, Math.max(1, Number(settings.topSellingCount) || 4));
     for (const k of ["featuredCategoriesEnabled","topSellingEnabled","allProductsEnabled","recentlyViewedEnabled","trustEnabled","reviewsEnabled","whatsappEnabled"]) settings[k] = settings[k] !== false;
     await settings.save();

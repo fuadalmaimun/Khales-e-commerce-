@@ -14,6 +14,7 @@ const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true }, // Bengali name
     nameEn: { type: String, default: "", trim: true },
+    nameAr: { type: String, default: "", trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     category: { type: String, required: true, trim: true }, // category slug
     price: { type: Number, required: true, min: 0 },
@@ -23,7 +24,11 @@ const productSchema = new mongoose.Schema(
     images: { type: [String], default: [] },
     size: { type: String, default: "" },
     description: { type: String, default: "" },
+    descriptionEn: { type: String, default: "" },
+    descriptionAr: { type: String, default: "" },
     ingredients: { type: String, default: "" },
+    ingredientsEn: { type: String, default: "" },
+    ingredientsAr: { type: String, default: "" },
     isFeatured: { type: Boolean, default: false },
     bestSelling: { type: Boolean, default: false }, // red "Best Selling" badge on the card
     rating: { type: Number, default: 0 },

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import AppOnlyHome from "@/components/AppOnlyHome";
 import FeaturedCategories from "@/components/FeaturedCategories";
 import HeroCarousel from "@/components/HeroCarousel";
+import BannerPicture from "@/components/BannerPicture";
 import { HomeInfo } from "@/components/HomeSections";
 import ProductCard, { TopSellingCard } from "@/components/ProductCard";
 import { T } from "@/components/T";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import { getBanners, getCategories, getProducts, getSettings } from "@/lib/api";
+import { bannerBoxStyle, bannerIn } from "@/lib/types";
 import { SHOP, SITE_URL } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -32,9 +33,12 @@ export default async function HomePage() {
   // Older databases may not have the bestSelling flag yet — fall back to featured.
   const topCount = Math.min(12, Math.max(1, Number(settings.topSellingCount) || 4));
   const topSelling = (bestSelling.length ? bestSelling : products.filter((p) => p.isFeatured)).slice(0, topCount);
-  const wide = banners.find((b) => b.placement === "wide") ||
-    banners.find((b) => !b.placement && b.image.includes("banner-wide")) ||
-    { image: "/images/banner-wide.jpg", title: "খালেস প্রোডাক্ট অফার", link: "/category/combo" };
+  // ALL active wide banners show stacked in home middle (admin: Ads/Banners
+  // -> "Wide offer banner (home middle)"), sorted by Show order.
+  const wideList = banners.filter((b) => bannerIn(b, "wide") && b.image)
+    .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+  const wideBanners = wideList.length ? wideList :
+    [{ image: "/images/banner-wide.jpg", title: "খালেস প্রোডাক্ট অফার", link: "/category/combo" }];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -78,18 +82,23 @@ export default async function HomePage() {
       {settings.topSellingEnabled !== false && topSelling.length > 0 && (
         <section className="max-w-7xl mx-auto px-3 sm:px-4 py-5">
           <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4"><T k="home.topSelling" /></h2>
-          <div className="grid md:grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
             {topSelling.map((p) => <TopSellingCard key={p._id} product={p} />)}
           </div>
         </section>
       )}
 
+      {/* Wide banners: same spec — 1220px centre, 20px gap/spacing,
+          16px radius, same 2/1 aspect, contain = never crop/stretch */}
       {settings.wideBannerEnabled !== false && (
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-4">
-        <Link href={wide.link || "/category/combo"}>
-          <Image src={wide.image} alt={wide.title || "খালেস প্রোডাক্ট কম্বো অফার ব্যানার"}
-            width={1600} height={500} className="w-full h-[200px] sm:h-[300px] lg:h-[380px] rounded-2xl object-contain object-center bg-cream" />
-        </Link>
+      <section className="mx-auto w-full max-w-[1220px] px-5 py-5 space-y-5">
+        {wideBanners.map((wide, i) => (
+          <Link key={`${wide.image}-${i}`} href={wide.link || "/category/combo"}
+            style={bannerBoxStyle(wide, "wide")}
+            className="block overflow-hidden rounded-[16px] bg-white w-full">
+            <BannerPicture banner={wide} alt={wide.title || "খালেস প্রোডাক্ট কম্বো অফার ব্যানার"} />
+          </Link>
+        ))}
       </section>
       )}
 
@@ -98,7 +107,7 @@ export default async function HomePage() {
       {settings.allProductsEnabled !== false && (
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-6">
         <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4"><T k="home.allProducts" /></h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {products.map((p) => <ProductCard key={p._id} product={p} />)}
         </div>
       </section>

@@ -86,6 +86,13 @@ async function seedDatabase(force = false) {
     jobs.push(
       Settings.create(data.settings).then(() => console.log("Seeded shop settings."))
     );
+  } else if (!settings.firebaseConfig?.apiKey && data.settings.firebaseConfig?.apiKey) {
+    // One-time: save Firebase PUBLIC web config into admin settings/DB
+    // (admin can edit later in Push Notifications; never overwrite admin edits).
+    jobs.push(
+      Settings.updateOne({ _id: settings._id }, { $set: { firebaseConfig: data.settings.firebaseConfig } })
+        .then(() => console.log("Saved Firebase public config to settings."))
+    );
   }
 
   await Promise.all(jobs);

@@ -21,6 +21,7 @@ export default function CategoriesClient() {
       fields={[
         { key: "name", label: "Category name (Bangla)", required: true, placeholder: "সরিষার তেল" },
         { key: "nameEn", label: "Category name (English)", placeholder: "Mustard Oil" },
+        { key: "nameAr", label: "Category name (Arabic)", placeholder: "زيت الخردل" },
         { key: "slug", label: "Slug (URL)", required: true, placeholder: "mustard-oil" },
         { key: "image", label: "Category image", type: "image" },
         {

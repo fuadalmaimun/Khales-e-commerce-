@@ -39,7 +39,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const found = prev.find((i) => i.productId === product._id);
       if (found) return prev.map((i) => (i.productId === product._id ? { ...i, qty: i.qty + qty } : i));
       return [...prev, {
-        productId: product._id, slug: product.slug, name: product.name,
+        productId: product._id, slug: product.slug, name: product.name, nameEn: product.nameEn, nameAr: product.nameAr,
         price: product.price, image: product.image, emoji: product.emoji, size: product.size, qty,
       }];
     });

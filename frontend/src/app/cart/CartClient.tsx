@@ -7,7 +7,7 @@ import { SHOP, taka } from "@/lib/data";
 
 export default function CartClient() {
   const { items, subtotal, updateQty, removeFromCart } = useCart();
-  const { t } = useLanguage();
+  const { t, localName } = useLanguage();
 
   if (items.length === 0) {
     return (
@@ -29,11 +29,11 @@ export default function CartClient() {
             <div className="w-20 h-20 rounded-xl bg-mint flex items-center justify-center text-4xl shrink-0 overflow-hidden">
               {item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                <img src={item.image} alt={localName(item)} className="w-full h-full object-cover" />
               ) : (<Package className="w-10 h-10 text-leaf/60" aria-hidden />)}
             </div>
             <div className="flex-1 min-w-0">
-              <Link href={`/product/${item.slug}`} className="font-bold text-gray-800 hover:text-leaf">{item.name}</Link>
+              <Link href={`/product/${item.slug}`} className="font-bold text-gray-800 hover:text-leaf">{localName(item)}</Link>
               <p className="text-leaf font-extrabold mt-0.5">{taka(item.price)}</p>
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button aria-label={t("common.decrease")} onClick={() => updateQty(item.productId, item.qty - 1)} className="w-8 h-8 rounded-full bg-mint flex items-center justify-center"><Minus className="w-4 h-4" aria-hidden /></button>

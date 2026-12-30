@@ -94,7 +94,9 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export const ORDER_STATUSES = [
   "pending",
   "confirmed",
+  "processing",
   "shipped",
+  "out_for_delivery",
   "delivered",
   "cancelled",
 ] as const;
@@ -104,6 +106,7 @@ export const statusText: Record<string, string> = {
   confirmed: "Confirmed",
   processing: "Processing",
   shipped: "Shipped",
+  out_for_delivery: "Out for Delivery",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
@@ -113,6 +116,7 @@ const statusStyles: Record<string, string> = {
   confirmed: "bg-lime-100 text-lime-800",
   processing: "bg-slate-200 text-slate-700",
   shipped: "bg-sky-100 text-sky-700",
+  out_for_delivery: "bg-indigo-100 text-indigo-700",
   delivered: "bg-emerald-100 text-emerald-800",
   cancelled: "bg-rose-100 text-rose-800",
 };

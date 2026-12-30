@@ -29,10 +29,10 @@ export function Stars({ rating = 0 }: { rating?: number }) {
 // Product card (reference design): yellow "Best Selling" badge, green
 // circle discount badge with the amount saved, green price + struck old
 // price, green "Save ৳X" pill, Add To Cart + Buy Now side by side.
-// Product names stay exactly as in the catalogue in every language.
+// Product names translate with the selected language.
 export default function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { t, localName } = useLanguage();
   const router = useRouter();
   const save = product.oldPrice && product.oldPrice > product.price
     ? product.oldPrice - product.price : 0;
@@ -49,7 +49,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <button type="button" aria-label={wished ? t("product.wishlistRemove") : t("product.wishlistAdd")}
           aria-pressed={wished}
           onClick={() => toggleWishlist(product).then(setWished).catch(() => {})}
-          className="absolute top-12 sm:top-14 end-2 z-20 w-9 h-9 rounded-full bg-white/95 shadow flex items-center justify-center">
+          className="absolute top-11 end-2 z-20 w-8 h-8 rounded-full bg-white/95 shadow flex items-center justify-center">
           <Heart aria-hidden className={`w-5 h-5 ${wished ? "text-red-600 fill-red-600" : "text-leaf"}`} />
         </button>
       <Link href={`/product/${product.slug}`} className="block relative">
@@ -61,27 +61,27 @@ export default function ProductCard({ product }: { product: Product }) {
         {save > 0 && (
           <span
             aria-label={t("product.discountAria", { amount: save })}
-            className="absolute -top-1 start-2 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-deep text-white shadow-md ring-2 ring-white flex flex-col items-center justify-center leading-none"
+            className="absolute top-2 start-2 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-deep text-white shadow-md ring-2 ring-white flex flex-col items-center justify-center leading-none"
           >
-            <span className="text-[13px] sm:text-[15px] font-extrabold" dir="ltr">{save}৳</span>
+            <span className="text-[11px] sm:text-xs font-extrabold" dir="ltr">{save}৳</span>
             <span className="text-[8px] sm:text-[9px] font-bold mt-0.5">Discount</span>
           </span>
         )}
         {product.image && !imgError ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image} alt={product.name} onError={() => setImgError(true)} className="w-full h-40 min-[400px]:h-44 sm:h-60 object-cover bg-mint" loading="lazy" />
+          <img src={product.image} alt={localName(product)} onError={() => setImgError(true)} className="w-full aspect-square object-contain bg-white p-3" loading="lazy" />
         ) : (
-          <div className="w-full h-40 min-[400px]:h-44 sm:h-60 bg-gradient-to-br from-mint to-cream flex items-center justify-center" role="img" aria-label={product.name}>
+          <div className="w-full aspect-square bg-white flex items-center justify-center" role="img" aria-label={localName(product)}>
             <CategoryIcon slug={product.category} className="w-16 h-16 text-leaf/60" />
           </div>
         )}
       </Link>
       </div>
 
-      <div className="p-2.5 sm:p-3.5 flex flex-col flex-1">
+      <div className="p-3 sm:p-4 flex flex-col flex-1">
         <Link href={`/product/${product.slug}`}>
-          <h3 className="font-extrabold text-gray-900 leading-snug text-sm sm:text-lg min-h-[2.6em] line-clamp-2">
-            {product.name}
+          <h3 className="font-extrabold text-gray-900 leading-snug text-[15px] sm:text-xl min-h-[2.6em] line-clamp-2">
+            {localName(product)}
           </h3>
         </Link>
 
@@ -94,7 +94,7 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
 
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-leaf text-xl sm:text-2xl font-extrabold">{taka(product.price)}</span>
+          <span className="text-leaf text-[22px] sm:text-[28px] leading-tight font-extrabold">{taka(product.price)}</span>
           {save > 0 && (
             <span className="text-gray-400 line-through text-xs sm:text-sm">{taka(product.oldPrice!)}</span>
           )}
@@ -116,18 +116,18 @@ export default function ProductCard({ product }: { product: Product }) {
           <button
             onClick={() => addToCart(product)}
             disabled={outOfStock}
-            className="h-11 sm:h-12 px-1 rounded-xl border-2 border-leaf text-leaf bg-white text-[11px] min-[400px]:text-xs sm:text-sm font-extrabold leading-tight hover:bg-mint disabled:opacity-50 transition flex items-center justify-center gap-1"
+            className="h-11 sm:h-[52px] px-0.5 rounded-xl border-2 whitespace-nowrap border-leaf text-leaf bg-white text-[10px] min-[400px]:text-[11px] sm:text-sm font-extrabold leading-tight hover:bg-mint disabled:opacity-50 transition flex items-center justify-center gap-1"
           >
             <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden />
-            <span>{t("common.addToCart")}</span>
+            <span className="whitespace-nowrap">{t("common.addToCart")}</span>
           </button>
           <button
             onClick={() => { addToCart(product, 1, false); router.push("/checkout"); }}
             disabled={outOfStock}
-            className="h-11 sm:h-12 px-1 rounded-xl bg-deep text-white text-[11px] min-[400px]:text-xs sm:text-sm font-extrabold leading-tight hover:bg-leaf disabled:opacity-50 transition flex items-center justify-center gap-1"
+            className="h-11 sm:h-[52px] px-0.5 rounded-xl bg-deep whitespace-nowrap text-white text-[10px] min-[400px]:text-[11px] sm:text-sm font-extrabold leading-tight hover:bg-leaf disabled:opacity-50 transition flex items-center justify-center gap-1"
           >
             <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden />
-            <span>{t("common.buyNow")}</span>
+            <span className="whitespace-nowrap">{t("common.buyNow")}</span>
           </button>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function ProductCard({ product }: { product: Product }) {
 // name/price/save/buttons right, red discount circle, Best Selling tag.
 export function TopSellingCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { t, localName } = useLanguage();
   const router = useRouter();
   const save = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : 0;
   const outOfStock = product.stock < 1;
@@ -147,34 +147,34 @@ export function TopSellingCard({ product }: { product: Product }) {
   return (
     <article className="relative min-w-0 bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex">
       {product.bestSelling && (
-        <span className="absolute top-0 end-0 z-10 bg-red-600 text-white text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-bl-xl inline-flex items-center gap-1">
-          <Star className="w-3 h-3 fill-white" aria-hidden />{t("common.bestSelling")}
+        <span className="absolute top-0 end-0 z-10 bg-yellow-400 text-gray-900 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-bl-xl inline-flex items-center gap-1">
+          <Star className="w-3 h-3 fill-gray-900" aria-hidden />{t("common.bestSelling")}
         </span>
       )}
-      <Link href={`/product/${product.slug}`} className="relative shrink-0 w-[34%] sm:w-[36%] block">
+      <Link href={`/product/${product.slug}`} className="relative shrink-0 w-[38%] sm:w-[40%] block">
         {save > 0 && (
           <span aria-label={t("product.discountAria", { amount: save })}
-            className="absolute top-2 end-2 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600 text-white shadow-md ring-2 ring-white flex flex-col items-center justify-center leading-none">
-            <span className="text-[13px] sm:text-[15px] font-extrabold" dir="ltr">{save}tk</span>
+            className="absolute top-2 start-2 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-deep text-white shadow-md ring-2 ring-white flex flex-col items-center justify-center leading-none">
+            <span className="text-[11px] sm:text-xs font-extrabold" dir="ltr">{save}৳</span>
             <span className="text-[8px] sm:text-[9px] font-bold mt-0.5">DISCOUNT</span>
           </span>
         )}
         {product.image && !imgError ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image} alt={product.name} onError={() => setImgError(true)} loading="lazy" decoding="async"
-            className="w-full h-full h-[150px] sm:h-[175px] object-cover bg-mint" />
+          <img src={product.image} alt={localName(product)} onError={() => setImgError(true)} loading="lazy" decoding="async"
+            className="w-full h-[195px] sm:h-[245px] lg:h-[265px] object-contain bg-white p-2.5 sm:p-3" />
         ) : (
-          <div className="w-full h-full h-[150px] sm:h-[175px] bg-gradient-to-br from-mint to-cream flex items-center justify-center" role="img" aria-label={product.name}>
+          <div className="w-full h-[195px] sm:h-[245px] lg:h-[265px] bg-white flex items-center justify-center" role="img" aria-label={localName(product)}>
             <CategoryIcon slug={product.category} className="w-16 h-16 text-leaf/60" />
           </div>
         )}
       </Link>
-      <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col justify-center">
+      <div className="flex-1 min-w-0 p-3.5 sm:p-6 flex flex-col justify-center">
         <Link href={`/product/${product.slug}`}>
-          <h3 className="font-extrabold text-gray-900 leading-snug text-base sm:text-xl line-clamp-2">{product.name}</h3>
+          <h3 className="font-extrabold text-gray-900 leading-snug text-lg sm:text-2xl line-clamp-2">{localName(product)}</h3>
         </Link>
         <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-leaf text-xl sm:text-2xl font-extrabold">{taka(product.price)}</span>
+          <span className="text-leaf text-[22px] sm:text-[28px] leading-tight font-extrabold">{taka(product.price)}</span>
           {save > 0 && <span className="text-gray-400 line-through text-sm">{taka(product.oldPrice!)}</span>}
         </p>
         <div className="mt-1.5 min-h-[1.5rem]">
@@ -186,14 +186,14 @@ export function TopSellingCard({ product }: { product: Product }) {
             <span className="inline-block bg-red-50 text-red-600 text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full">{t("common.outOfStock")}</span>
           ) : null}
         </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:gap-2 w-full max-w-md">
+        <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-1.5 sm:gap-2.5 w-full max-w-md">
           <button onClick={() => addToCart(product)} disabled={outOfStock}
-            className="h-11 px-1 rounded-xl border-2 border-leaf text-leaf bg-white text-[11px] sm:text-sm font-extrabold hover:bg-mint disabled:opacity-50 transition flex items-center justify-center gap-1">
-            <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden /><span>{t("common.addToCart")}</span>
+            className="h-11 sm:h-14 px-0.5 rounded-xl border-2 border-leaf text-leaf bg-white text-[10px] min-[400px]:text-[11px] sm:text-base whitespace-nowrap font-extrabold hover:bg-mint disabled:opacity-50 transition flex items-center justify-center gap-1">
+            <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden /><span className="whitespace-nowrap">{t("common.addToCart")}</span>
           </button>
           <button onClick={() => { addToCart(product, 1, false); router.push("/checkout"); }} disabled={outOfStock}
-            className="h-11 px-1 rounded-xl bg-deep text-white text-[11px] sm:text-sm font-extrabold hover:bg-leaf disabled:opacity-50 transition flex items-center justify-center gap-1">
-            <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden /><span>{t("common.buyNow")}</span>
+            className="h-11 sm:h-14 px-0.5 rounded-xl bg-deep text-white text-[10px] min-[400px]:text-[11px] sm:text-base whitespace-nowrap font-extrabold hover:bg-leaf disabled:opacity-50 transition flex items-center justify-center gap-1">
+            <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden /><span className="whitespace-nowrap">{t("common.buyNow")}</span>
           </button>
         </div>
       </div>

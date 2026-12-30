@@ -31,7 +31,7 @@ export default function SearchClient() {
         if (cached.length) { setResults(cached); return; }
         const s = q.toLowerCase();
         setResults(fallbackProducts.filter((p) =>
-          p.name.toLowerCase().includes(s) || (p.nameEn || "").toLowerCase().includes(s) || p.category.includes(s)));
+          p.name.toLowerCase().includes(s) || (p.nameEn || "").toLowerCase().includes(s) || (p.nameAr || "").includes(s) || p.category.includes(s)));
       })
       .finally(() => setLoading(false));
   }, [q]);
@@ -59,7 +59,7 @@ export default function SearchClient() {
               <p className="mt-3">{t("search.noResults")}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
               {results.map((p) => <ProductCard key={p._id} product={p} />)}
             </div>
           )}

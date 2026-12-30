@@ -7,14 +7,16 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
+import { linkPushPhone } from "@/lib/push-client";
 import { SHOP, taka } from "@/lib/data";
 import { districts, thanaMap } from "@/lib/districts";
 import type { Order, Settings } from "@/lib/types";
+import { isStandaloneApp } from "@/components/AppOnlyHome";
 
 export default function CheckoutClient() {
   const { items, subtotal, clearCart } = useCart();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, localName } = useLanguage();
   const router = useRouter();
 
   const [form, setForm] = useState({ name: "", phone: "", district: "", thana: "", address: "", note: "" });
@@ -25,6 +27,8 @@ export default function CheckoutClient() {
   const [delivery, setDelivery] = useState({ dhaka: SHOP.deliveryDhaka, outside: SHOP.deliveryOutside });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isApp, setIsApp] = useState(false);
+  const [appCoupon, setAppCoupon] = useState<{code:string;text:string}|null>(null);
 
   // Prefill from logged-in user + saved address
   useEffect(() => {
@@ -42,11 +46,15 @@ export default function CheckoutClient() {
 
   // Delivery charges from admin settings (fallback 70 / 130)
   useEffect(() => {
+    setIsApp(isStandaloneApp());
     apiFetch<{ settings: Settings }>("/settings")
-      .then((d) => setDelivery({
+      .then((d) => { setDelivery({
         dhaka: Number(d.settings?.deliveryDhaka) || SHOP.deliveryDhaka,
         outside: Number(d.settings?.deliveryOutside) || SHOP.deliveryOutside,
-      }))
+      });
+        const st=d.settings as unknown as Record<string,unknown>;
+        if (st?.appOfferEnabled !== false) setAppCoupon({ code: String(st?.appOfferCoupon || "KHALES10"), text: String(st?.appOfferText || "") });
+      })
       .catch(() => { /* keep fallback */ });
   }, []);
 
@@ -83,6 +91,7 @@ export default function CheckoutClient() {
     }
     setBusy(true);
     try {
+      await linkPushPhone(form.phone.replace(/[\s-]/g, ""));
       const d = await apiFetch<{ order: Order }>("/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -184,10 +193,16 @@ export default function CheckoutClient() {
           <ul className="space-y-2 text-sm">
             {items.map((i) => (
               <li key={i.productId} className="flex justify-between gap-2">
-                <span>{i.name} × {i.qty}</span><span className="font-semibold">{taka(i.price * i.qty)}</span>
+                <span>{localName(i)} × {i.qty}</span><span className="font-semibold">{taka(i.price * i.qty)}</span>
               </li>
             ))}
           </ul>
+          {isApp && appCoupon && (
+            <button type="button" onClick={() => setCouponCode(appCoupon.code)} className="mt-4 w-full text-left bg-mint/70 border border-leaf/30 rounded-xl px-3 py-2.5 text-sm font-bold text-deep inline-flex items-center gap-2">
+              <TicketPercent className="w-5 h-5 text-leaf shrink-0" aria-hidden />
+              <span>{appCoupon.text || t("checkout.appCouponText")} <span className="bg-deep text-white px-2 py-0.5 rounded-md tracking-wide">{appCoupon.code}</span></span>
+            </button>
+          )}
           <div className="flex gap-2 mt-4">
             <input aria-label={t("checkout.couponAria")} className="field flex-1 min-w-0" value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)} placeholder={t("checkout.couponPlaceholder")} />

@@ -20,7 +20,8 @@ import { apiFetch } from "@/lib/api";
 export interface Field {
   key: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "image";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "image" | "multicheck";
+  defaultValue?: string[];
   options?: { value: string; label: string }[];
   required?: boolean;
   placeholder?: string;
@@ -133,7 +134,18 @@ export default function Crud({
   fields: Field[];
 }) {
   const [rows, setRows] = useState<Row[]>([]);
-  const [form, setForm] = useState<Record<string, string | boolean>>({});
+  // New items start ACTIVE by default (isActive ticked) so a newly added
+  // banner/product shows on the site immediately without extra ticking.
+  type FormVal = string | boolean | string[];
+  const defaultForm = (): Record<string, FormVal> => {
+    const f: Record<string, FormVal> = {};
+    fields.forEach((field) => {
+      if (field.key === "isActive") f[field.key] = true;
+      if (field.type === "multicheck") f[field.key] = field.defaultValue ?? [];
+    });
+    return f;
+  };
+  const [form, setForm] = useState<Record<string, FormVal>>(defaultForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [msgTone, setMsgTone] = useState<"success" | "error">("success");
@@ -174,10 +186,18 @@ export default function Crud({
   }, [rows, search, columns]);
 
   function startEdit(row: Row) {
-    const f: Record<string, string | boolean> = {};
+    const f: Record<string, string | boolean | string[]> = {};
     fields.forEach((field) => {
       const v = row[field.key];
-      f[field.key] = field.type === "checkbox" ? Boolean(v) : v == null || v === "" ? (field.key === "placement" ? "hero" : "") : String(v);
+      if (field.type === "multicheck") {
+        // New array, or migrate legacy single placement (+ showInPopup)
+        const list = Array.isArray(v) && v.length ? v.map(String)
+          : row.placement ? [String(row.placement)] : [];
+        if (row.showInPopup && !list.includes("popup")) list.push("popup");
+        f[field.key] = list;
+      } else {
+        f[field.key] = field.type === "checkbox" ? Boolean(v) : v == null || v === "" ? "" : String(v);
+      }
     });
     setForm(f);
     setEditingId(row._id);
@@ -185,13 +205,19 @@ export default function Crud({
   }
 
   function reset() {
-    setForm({});
+    setForm(defaultForm());
     setEditingId(null);
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
+    const missingMulti = fields.find((f) => f.type === "multicheck" && f.required && !(form[f.key] as string[])?.length);
+    if (missingMulti) {
+      setMsgTone("error");
+      setMsg(`Please tick at least one option for "${missingMulti.label}".`);
+      return;
+    }
     const missingImage = fields.find((f) => f.type === "image" && f.required && !form[f.key]);
     if (missingImage) {
       setMsgTone("error");
@@ -204,6 +230,7 @@ export default function Crud({
       const v = form[field.key];
       if (field.type === "number") body[field.key] = v === "" || v == null ? undefined : Number(v);
       else if (field.type === "checkbox") body[field.key] = Boolean(v);
+      else if (field.type === "multicheck") body[field.key] = Array.isArray(v) ? v : [];
       else body[field.key] = v ?? "";
     });
     try {
@@ -246,6 +273,15 @@ export default function Crud({
       ) : (
         <span className="text-slate-400">No</span>
       );
+    if (Array.isArray(v)) {
+      // Legacy fallback: show single placement if array empty
+      const list = v.length ? v : row.placement ? [row.placement] : [];
+      return list.length ? (
+        <span className="flex flex-wrap gap-1">{list.map((x) => (
+          <span key={String(x)} className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">{String(x)}</span>
+        ))}</span>
+      ) : <span className="text-slate-400">—</span>;
+    }
     if (v == null || v === "") return <span className="text-slate-400">—</span>;
     if (key === "image" && typeof v === "string") {
       // eslint-disable-next-line @next/next/no-img-element
@@ -305,6 +341,24 @@ export default function Crud({
                   placeholder={field.placeholder}
                   onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
                 />
+              ) : field.type === "multicheck" ? (
+                <div className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  {field.options?.map((o) => {
+                    const list = (form[field.key] as string[]) ?? [];
+                    const checked = list.includes(o.value);
+                    return (
+                      <label key={o.value} className="flex cursor-pointer items-center gap-2.5 py-1.5 font-semibold text-slate-700">
+                        <input type="checkbox" className="h-5 w-5 shrink-0 accent-emerald-700" checked={checked}
+                          onChange={(e) => setForm((f) => ({
+                            ...f,
+                            [field.key]: e.target.checked ? [...list, o.value] : list.filter((x) => x !== o.value),
+                          }))} />
+                        {o.label}
+                      </label>
+                    );
+                  })}
+                  <p className="pt-1 text-xs font-semibold text-emerald-700">Tick one or many — same banner can show in many places.</p>
+                </div>
               ) : field.type === "select" ? (
                 <select
                   id={`f-${field.key}`}

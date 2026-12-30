@@ -3,6 +3,7 @@
 // viewed, cart mirror — so the shop works offline like an app.
 import { openDB, type IDBPDatabase } from "idb";
 import type { Category, Product } from "./types";
+import { searchProducts } from "./search";
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 function db() {
@@ -40,13 +41,9 @@ export async function cachedCategories(): Promise<Category[]> {
 }
 
 export async function offlineSearch(q: string): Promise<Product[]> {
-  const s = q.trim().toLowerCase();
   const all = await cachedProducts();
-  if (!s) return all;
-  return all.filter((p) =>
-    p.name.toLowerCase().includes(s) ||
-    (p.nameEn || "").toLowerCase().includes(s) ||
-    p.category.toLowerCase().includes(s));
+  if (!q.trim()) return all;
+  return searchProducts(all, q);
 }
 
 export async function toggleWishlist(p: Product): Promise<boolean> {

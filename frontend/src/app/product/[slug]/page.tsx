@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { CategoryIcon } from "@/components/icons";
 import ProductActions from "@/components/ProductActions";
-import { CatName, T } from "@/components/T";
+import { CatName, LocalField, LocalName, T } from "@/components/T";
 import ProductCard, { Stars } from "@/components/ProductCard";
 import Reviews from "@/components/Reviews";
 import { getProduct } from "@/lib/api";
@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <CatName slug={p.category} name={categoryName(p.category)} />
         </Link>
         <ChevronRight className="w-4 h-4 rtl:rotate-180 shrink-0" aria-hidden />
-        <span className="text-deep font-semibold">{p.name}</span>
+        <span className="text-deep font-semibold"><LocalName item={p} /></span>
       </nav>
 
       <div className="grid md:grid-cols-2 gap-6 lg:gap-10">
@@ -111,15 +111,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <img src="/images/products-group.jpg" alt={`${p.name} — খালেস প্রোডাক্টের পণ্যসমূহ`}
                 className="w-full aspect-square object-cover rounded-3xl bg-mint" />
               <p className="absolute bottom-3 start-3 bg-white/90 text-deep font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
-                <CategoryIcon slug={p.category} className="w-4 h-4 text-leaf" />{p.name}
+                <CategoryIcon slug={p.category} className="w-4 h-4 text-leaf" /><LocalName item={p} />
               </p>
             </div>
           )}
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-deep leading-snug break-words">{p.name}</h1>
-          {p.nameEn && <p className="text-gray-500 mt-1">{p.nameEn}</p>}
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-deep leading-snug break-words"><LocalName item={p} /></h1>
           <div className="flex items-center gap-2 mt-2">
             <Stars rating={p.rating || 0} />
             <span className="text-sm text-gray-600"><T k="product.reviewsCount" vars={{ rating: p.rating || 0, count: p.numReviews || 0 }} /></span>
@@ -156,11 +155,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section className="mt-10 grid md:grid-cols-2 gap-6">
         <div className="bg-cream border border-mint rounded-2xl p-5">
           <h2 className="text-xl font-extrabold text-deep mb-2 flex items-center gap-2"><FileText className="w-5 h-5 text-leaf" aria-hidden /><T k="product.description" /></h2>
-          <p className="text-gray-700 leading-relaxed">{p.description || <T k="product.descFallback" />}</p>
+          <p className="text-gray-700 leading-relaxed">{p.description ? <LocalField item={p as unknown as Record<string, unknown>} field="description" /> : <T k="product.descFallback" />}</p>
         </div>
         <div className="bg-cream border border-mint rounded-2xl p-5">
           <h2 className="text-xl font-extrabold text-deep mb-2 flex items-center gap-2"><Leaf className="w-5 h-5 text-leaf" aria-hidden /><T k="product.ingredients" /></h2>
-          <p className="text-gray-700 leading-relaxed">{p.ingredients || <T k="product.ingredientsFallback" />}</p>
+          <p className="text-gray-700 leading-relaxed">{p.ingredients ? <LocalField item={p as unknown as Record<string, unknown>} field="ingredients" /> : <T k="product.ingredientsFallback" />}</p>
         </div>
       </section>
 

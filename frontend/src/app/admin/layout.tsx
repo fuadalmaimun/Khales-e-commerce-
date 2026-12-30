@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import AdminGuard from "@/components/AdminGuard";
+import { AdminLanguageProvider } from "@/context/AdminLanguageContext";
 
 export const metadata: Metadata = {
   title: "Admin Panel | Khales Product",
@@ -9,5 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <AdminGuard>{children}</AdminGuard>;
+  return (
+    <AdminLanguageProvider>
+      <AdminGuard>{children}</AdminGuard>
+    </AdminLanguageProvider>
+  );
 }

@@ -48,13 +48,13 @@ export default async function CategoryPage({
       <nav className="text-sm text-gray-500 mb-3 flex items-center gap-1 flex-wrap">
         <Link href="/" className="hover:text-leaf"><T k="common.home" /></Link>
         <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
-        <span className="text-deep font-semibold"><CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} /></span>
+        <span className="text-deep font-semibold"><CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} nameAr={cat!.nameAr} /></span>
       </nav>
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <h1 className="text-3xl font-extrabold text-deep flex items-center gap-2.5">
             <CategoryIcon slug={cat!.slug} className="w-8 h-8 text-leaf shrink-0" />
-            <CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} />
+            <CatName slug={cat!.slug} name={cat!.name} nameEn={cat!.nameEn} nameAr={cat!.nameAr} />
           </h1>
           <p className="text-gray-600 mt-1">
             <CatDesc slug={cat!.slug} description={cat!.description}
@@ -67,7 +67,7 @@ export default async function CategoryPage({
       {products.length === 0 ? (
         <p className="text-center text-gray-500 py-16"><T k="category.empty" /></p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {products.map((p) => <ProductCard key={p._id} product={p} />)}
         </div>
       )}

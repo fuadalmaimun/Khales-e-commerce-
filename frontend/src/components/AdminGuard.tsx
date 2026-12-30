@@ -38,6 +38,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import AdminLanguageSwitcher from "@/components/admin/AdminLanguageSwitcher";
 import { apiFetch } from "@/lib/api";
 import { taka } from "@/lib/data";
 
@@ -69,6 +70,7 @@ const links: NavLink[] = [
   { href: "/admin/content", icon: FileText, label: "Website Content" },
   { href: "/admin/analytics", icon: BarChart3, label: "Analytics & Reports" },
   { href: "/admin/whatsapp", icon: MessageCircle, label: "WhatsApp & Contact" },
+  { href: "/admin/notifications", icon: Bell, label: "Push Notifications" },
   { href: "/admin/settings", icon: Settings, label: "Website Settings" },
   { href: "/admin/users", icon: ShieldCheck, label: "Admin & Permissions" },
 ];
@@ -415,7 +417,11 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
   };
 
   const avatarMenu = (
-    <div className="relative">
+    <div
+      className="relative"
+      onMouseEnter={() => { if (window.matchMedia("(hover: hover)").matches) setMenuOpen(true); }}
+      onMouseLeave={() => { if (window.matchMedia("(hover: hover)").matches) setMenuOpen(false); }}
+    >
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
@@ -436,15 +442,9 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
       </button>
       {menuOpen && (
         <>
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setMenuOpen(false)}
-          />
           <div
             role="menu"
-            className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-[#e2efe5] bg-white py-1.5 shadow-xl"
+            className="absolute right-0 top-full z-50 w-56 overflow-hidden rounded-2xl border border-[#e2efe5] bg-white py-1.5 shadow-xl"
           >
             <div className="border-b border-[#eef5f0] px-4 py-2.5">
               <p className="truncate font-extrabold text-slate-900">{user.name}</p>
@@ -607,6 +607,7 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
                 className="hidden max-w-xl flex-1 lg:block"
               />
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+                <AdminLanguageSwitcher />
                 {bell}
                 {avatarMenu}
               </div>
