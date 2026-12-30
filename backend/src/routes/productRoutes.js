@@ -25,6 +25,11 @@ router.get("/", async (req, res, next) => {
     if (sort === "price-desc") sortBy = { price: -1 };
     if (sort === "new") sortBy = { createdAt: -1 };
 
+    // One-time cleanup of old own-machine wording in descriptions.
+    await Product.updateMany(
+      { description: /নিজস্ব মেশিনে তৈরি / },
+      [{ $set: { description: { $replaceAll: { input: "$description", find: "নিজস্ব মেশিনে তৈরি ", replacement: "" } } } }]
+    ).catch(() => {});
     const total = await Product.countDocuments(filter);
     const products = await Product.find(filter)
       .sort(sortBy)

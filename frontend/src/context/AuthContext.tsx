@@ -35,6 +35,8 @@ type RawUser = {
   email?: string | null;
   phone?: string | null;
   role?: string | null;
+  isBlocked?: boolean | null;
+  createdAt?: string | Date | null;
   address?: User["address"];
 };
 
@@ -47,6 +49,11 @@ function normalizeUser(raw: RawUser, prev?: User | null): User {
     email: raw.email || prev?.email || "",
     phone: raw.phone ?? prev?.phone,
     role: raw.role ?? prev?.role ?? "customer",
+    isBlocked: raw.isBlocked ?? prev?.isBlocked,
+    createdAt:
+      raw.createdAt instanceof Date
+        ? raw.createdAt.toISOString()
+        : raw.createdAt ?? prev?.createdAt,
     address: raw.address ?? prev?.address,
   };
 }

@@ -33,6 +33,11 @@ router.get("/settings", async (req, res, next) => {
   try {
     let settings = await Settings.findOne();
     if (!settings) settings = await Settings.create(seedData.settings);
+    // One-time cleanup: old tagline mentioned own machines — remove phrase.
+    if (settings.tagline && settings.tagline.includes("নিজস্ব মেশিনে তৈরি ")) {
+      settings.tagline = settings.tagline.replace("নিজস্ব মেশিনে তৈরি ", "");
+      await settings.save();
+    }
     res.json({ settings });
   } catch (err) {
     next(err);

@@ -9,6 +9,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const { ensureLegacyUser, getCredentialHash, toObjectId } = require("./authSync");
+const { BLOCKED_MESSAGE } = require("./utils/helpers");
 
 const FRONTEND_ORIGIN = "https://khales-product.vercel.app";
 
@@ -93,7 +94,7 @@ let nodeHandler = null;
 let fromNodeHeadersFn = null;
 
 async function initAuth() {
-  const [{ betterAuth }, { mongodbAdapter }, { bearer }, node] = await Promise.all([
+  const [{ betterAuth, APIError }, { mongodbAdapter }, { bearer }, node] = await Promise.all([
     import("better-auth"),
     import("better-auth/adapters/mongodb"),
     import("better-auth/plugins"),
@@ -153,6 +154,12 @@ async function initAuth() {
           required: false,
           defaultValue: "",
         },
+        isBlocked: {
+          type: "boolean",
+          required: false,
+          defaultValue: false,
+          input: false, // only the admin panel (PATCH /api/admin/users/:id)
+        },
       },
     },
     session: {
@@ -179,6 +186,33 @@ async function initAuth() {
         : { sameSite: "lax", httpOnly: true },
     },
     databaseHooks: {
+      session: {
+        create: {
+          // Blocked accounts cannot sign in. This runs after the
+          // password check, before the session row exists, and the
+          // APIError surfaces as a clean 403 (verified locally).
+          // Both stores are checked so a block recorded in either
+          // one is honoured even if a sync was missed.
+          before: async (session) => {
+            const oid = toObjectId(session.userId);
+            if (!oid) return;
+            const [authUser, legacy] = await Promise.all([
+              mongoose.connection.db
+                .collection("user")
+                .findOne({ _id: oid }, { projection: { isBlocked: 1 } }),
+              mongoose.connection.db
+                .collection("users")
+                .findOne({ _id: oid }, { projection: { isBlocked: 1 } }),
+            ]);
+            if (authUser?.isBlocked === true || legacy?.isBlocked === true) {
+              throw new APIError("FORBIDDEN", {
+                message: BLOCKED_MESSAGE,
+                code: "USER_BLOCKED",
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
           after: async (user) => {

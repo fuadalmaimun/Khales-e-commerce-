@@ -6,7 +6,7 @@ const express = require("express");
 const User = require("../models/User");
 const { protect } = require("../middleware/auth");
 const { createToken } = require("../utils/token");
-const { publicUser } = require("../utils/helpers");
+const { publicUser, BLOCKED_MESSAGE } = require("../utils/helpers");
 const { ensureAuthUser, updateAuthAccount } = require("../authSync");
 
 const router = express.Router();
@@ -47,6 +47,11 @@ router.post("/login", async (req, res, next) => {
     const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+    // Checked after the password so blocked status is not leaked to
+    // someone guessing passwords.
+    if (user.isBlocked === true) {
+      return res.status(403).json({ message: BLOCKED_MESSAGE, code: "USER_BLOCKED" });
     }
 
     // Self-heal the Better Auth mirror for pre-migration accounts.

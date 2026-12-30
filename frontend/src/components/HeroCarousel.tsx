@@ -91,11 +91,11 @@ export default function HeroCarousel() {
 
   if (settings.heroEnabled === false) return null;
   return (
-    <div className="max-w-7xl mx-auto lg:px-4 lg:pt-4 grid lg:grid-cols-[2fr_1fr] gap-3 lg:gap-4 items-stretch">
+    <div className="max-w-7xl mx-auto lg:px-4 lg:pt-4 grid lg:grid-cols-[2.3fr_1fr] gap-3 lg:gap-4 items-stretch">
     <section
       dir="ltr"
       aria-label={t("hero.aria")}
-      className="relative overflow-hidden select-none lg:rounded-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y min-w-0"
+      className="group relative overflow-hidden select-none lg:rounded-3xl bg-deep cursor-grab active:cursor-grabbing touch-pan-y min-w-0"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => { if (!dragging) setPaused(false); }}
       onPointerDown={onPointerDown}
@@ -119,7 +119,7 @@ export default function HeroCarousel() {
             {/* whole banner visible, text never cropped */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.title || t("hero.bannerAlt")} draggable={false} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
-              className="relative w-full h-[230px] sm:h-[340px] lg:h-[400px] xl:h-[440px] object-contain object-center pointer-events-none" />
+              className="relative w-full h-[190px] sm:h-[270px] lg:h-[330px] xl:h-[360px] object-contain object-center pointer-events-none" />
           </Link>
         ))}
       </div>
@@ -134,15 +134,15 @@ export default function HeroCarousel() {
           </div>
           <button onClick={() => go(index - 1)} aria-label={t("hero.prev")}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white flex items-center justify-center"><ChevronLeft className="w-5 h-5" aria-hidden /></button>
+            className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-11 rounded bg-white text-deep shadow flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"><ChevronLeft className="w-5 h-5" aria-hidden /></button>
           <button onClick={() => go(index + 1)} aria-label={t("hero.next")}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 text-white flex items-center justify-center"><ChevronRight className="w-5 h-5" aria-hidden /></button>
+            className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-11 rounded bg-white text-deep shadow flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"><ChevronRight className="w-5 h-5" aria-hidden /></button>
         </>
       )}
     </section>
     {right && (
-      <Link href={right.link || "/"} className="relative block overflow-hidden mx-3 sm:mx-4 lg:mx-0 rounded-3xl bg-deep min-h-[180px] lg:min-h-0" aria-label={right.title || t("hero.bannerAlt")}>
+      <Link href={right.link || "/"} className="relative block overflow-hidden mx-3 sm:mx-4 lg:mx-0 rounded-3xl bg-deep min-h-[160px] lg:min-h-0" aria-label={right.title || t("hero.bannerAlt")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={right.image} alt={right.title || t("hero.bannerAlt")} loading="eager" fetchPriority="high" decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center" />

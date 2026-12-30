@@ -75,6 +75,15 @@ export interface Settings {
   topOfferEnabled?: boolean;
   topOfferText?: string;
   topOfferLink?: string;
+  defaultLanguage?: string;
+  featuredCategoriesEnabled?: boolean;
+  topSellingEnabled?: boolean;
+  topSellingCount?: number;
+  allProductsEnabled?: boolean;
+  recentlyViewedEnabled?: boolean;
+  trustEnabled?: boolean;
+  reviewsEnabled?: boolean;
+  whatsappEnabled?: boolean;
   [key: string]: unknown;
 }
 
@@ -84,7 +93,9 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
-  role?: string;
+  role?: string; // "admin" | "customer"
+  isBlocked?: boolean;
+  createdAt?: string;
   address?: { district?: string; thana?: string; address?: string };
 }
 

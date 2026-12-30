@@ -8,6 +8,10 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true },
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ["customer", "admin"], default: "customer" },
+    // Blocked by an admin: cannot sign in or order (see middleware/auth.js,
+    // auth.js session hook, routes/orderRoutes.js). Mirrored to the
+    // Better Auth user doc by authSync.js.
+    isBlocked: { type: Boolean, default: false },
     address: {
       district: { type: String, default: "" },
       thana: { type: String, default: "" },

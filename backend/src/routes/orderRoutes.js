@@ -3,7 +3,7 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 const Settings = require("../models/Settings");
 const { protect, optionalAuth } = require("../middleware/auth");
-const { makeOrderId } = require("../utils/helpers");
+const { makeOrderId, BLOCKED_MESSAGE } = require("../utils/helpers");
 const { checkCoupon } = require("../utils/coupon");
 const seedData = require("../seedData");
 
@@ -14,6 +14,11 @@ const router = express.Router();
 router.post("/", optionalAuth, async (req, res, next) => {
   const decremented = []; // for rollback if something fails
   try {
+    // A signed-in blocked account cannot order (guest checkout with
+    // no token is unaffected — there is no account to block).
+    if (req.user && req.user.isBlocked === true) {
+      return res.status(403).json({ message: BLOCKED_MESSAGE, code: "USER_BLOCKED" });
+    }
     const { items, customer, paymentMethod, couponCode } = req.body;
 
     if (!Array.isArray(items) || items.length === 0) {

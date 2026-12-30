@@ -36,6 +36,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
       if (isLang(saved)) setStored(saved);
+      else {
+        // Admin-set default language for new visitors.
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || ""}/settings`)
+          .then((r) => r.json())
+          .then((d) => { if (isLang(d?.settings?.defaultLanguage)) setStored(d.settings.defaultLanguage); })
+          .catch(() => {});
+      }
     } catch { /* private mode etc. — stay on Bangla */ }
     // Reveal the page the inline script may have hidden pre-hydration.
     document.documentElement.style.visibility = "";

@@ -46,8 +46,11 @@ export default function OrdersClient() {
     }
   }
   useEffect(() => {
+    // Arriving from global search: /admin/orders?q=KH-1001
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearch(q);
     load();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function updateStatus(order: AdminOrder, status: string) {
     try {

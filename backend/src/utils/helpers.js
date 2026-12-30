@@ -19,6 +19,10 @@ function makeOrderId() {
   return "KH-" + code;
 }
 
+// Shown whenever a blocked account tries to sign in or order.
+const BLOCKED_MESSAGE =
+  "Your account is blocked. Please contact Khales Product for help.";
+
 // Shape of a user that is safe to send to the frontend.
 function publicUser(user) {
   return {
@@ -27,8 +31,10 @@ function publicUser(user) {
     email: user.email,
     phone: user.phone,
     role: user.role,
+    isBlocked: user.isBlocked === true,
     address: user.address || { district: "", thana: "", address: "" },
+    createdAt: user.createdAt || null,
   };
 }
 
-module.exports = { makeSlug, makeOrderId, publicUser };
+module.exports = { makeSlug, makeOrderId, publicUser, BLOCKED_MESSAGE };

@@ -159,6 +159,9 @@ export default function Crud({
     }
   }
   useEffect(() => {
+    // Arriving from global search: /admin/products?q=Name
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearch(q);
     load();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

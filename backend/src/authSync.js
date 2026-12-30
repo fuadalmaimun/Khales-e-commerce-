@@ -36,11 +36,21 @@ function toObjectId(id) {
   }
 }
 
-// Admin wins if the two copies ever disagree, so an admin can never be
-// locked out by a stale "customer" copy. Role is never user-settable
-// (input: false in auth.js), so this cannot be abused from sign-up.
-function mergeRole(a, b) {
-  return a === "admin" || b === "admin" ? "admin" : "customer";
+// The SOURCE copy is authoritative for role/isBlocked: every write
+// (admin panel, seed, hooks) syncs both stores, so a demotion or
+// unblock must stick instead of being undone by a stale "admin" /
+// blocked copy in the other store. Only when the source value is
+// missing/invalid (old docs, partial hook payloads) do we keep the
+// existing copy's value, so nobody is demoted/blocked by accident.
+// Role/isBlocked are never user-settable (input: false in auth.js),
+// so this cannot be abused from sign-up.
+function sourceRole(source, existing) {
+  if (source === "admin" || source === "customer") return source;
+  return existing === "admin" ? "admin" : "customer";
+}
+function sourceBlocked(source, existing) {
+  if (typeof source === "boolean") return source;
+  return existing === true;
 }
 
 // Better Auth user -> legacy user (create if missing, else update).
@@ -64,6 +74,7 @@ async function ensureLegacyUser(authUser, passwordHash) {
       phone: authUser.phone || "01XXXXXXXXX",
       password: passwordHash || (await bcrypt.hash(Math.random().toString(36) + Date.now(), 10)),
       role: authUser.role === "admin" ? "admin" : "customer",
+      isBlocked: authUser.isBlocked === true,
       address: { district: "", thana: "", address: "" },
       createdAt: authUser.createdAt ? new Date(authUser.createdAt) : now,
       updatedAt: now,
@@ -81,7 +92,8 @@ async function ensureLegacyUser(authUser, passwordHash) {
   const set = {
     name: authUser.name || legacy.name,
     email,
-    role: mergeRole(authUser.role, legacy.role),
+    role: sourceRole(authUser.role, legacy.role),
+    isBlocked: sourceBlocked(authUser.isBlocked, legacy.isBlocked),
     updatedAt: now,
   };
   if (authUser.phone) set.phone = authUser.phone;
@@ -109,6 +121,7 @@ async function ensureAuthUser(legacy) {
       emailVerified: false,
       image: null,
       role: legacy.role === "admin" ? "admin" : "customer",
+      isBlocked: legacy.isBlocked === true,
       phone: legacy.phone || "",
       createdAt: legacy.createdAt ? new Date(legacy.createdAt) : now,
       updatedAt: now,
@@ -122,8 +135,10 @@ async function ensureAuthUser(legacy) {
     }
   } else {
     const set = { updatedAt: now };
-    const role = mergeRole(authUser.role, legacy.role);
+    const role = sourceRole(legacy.role, authUser.role);
     if (role !== authUser.role) set.role = role;
+    const isBlocked = sourceBlocked(legacy.isBlocked, authUser.isBlocked);
+    if (isBlocked !== (authUser.isBlocked === true)) set.isBlocked = isBlocked;
     if (!authUser.phone && legacy.phone) set.phone = legacy.phone;
     if (Object.keys(set).length > 1) {
       await authUserCol().updateOne({ _id: authUser._id }, { $set: set });
@@ -173,7 +188,9 @@ async function migrateLegacyUsers() {
 
   const [legacyUsers, authUsers, credentialAccounts] = await Promise.all([
     usersCol().find({}).toArray(),
-    authUserCol().find({}, { projection: { _id: 1, email: 1, role: 1 } }).toArray(),
+    authUserCol()
+      .find({}, { projection: { _id: 1, email: 1, role: 1, isBlocked: 1 } })
+      .toArray(),
     authAccountCol()
       .find({ providerId: "credential" }, { projection: { userId: 1 } })
       .toArray(),
@@ -200,15 +217,25 @@ async function migrateLegacyUsers() {
         emailVerified: false,
         image: null,
         role: legacy.role === "admin" ? "admin" : "customer",
+        isBlocked: legacy.isBlocked === true,
         phone: legacy.phone || "",
         createdAt: legacy.createdAt ? new Date(legacy.createdAt) : now,
         updatedAt: now,
       };
       userInserts.push(authUser);
-    } else if (legacy.role === "admin" && authUser.role !== "admin") {
-      roleFixes.push({
-        updateOne: { filter: { _id: authUser._id }, update: { $set: { role: "admin", updatedAt: now } } },
-      });
+    } else {
+      // Legacy is the source here: exact role/block, so a demotion or
+      // unblock recorded in legacy is never undone by a stale copy.
+      const role = legacy.role === "admin" ? "admin" : "customer";
+      const isBlocked = legacy.isBlocked === true;
+      if (authUser.role !== role || (authUser.isBlocked === true) !== isBlocked) {
+        roleFixes.push({
+          updateOne: {
+            filter: { _id: authUser._id },
+            update: { $set: { role, isBlocked, updatedAt: now } },
+          },
+        });
+      }
     }
     if (!accountUserIds.has(authUser._id.toString())) {
       accountInserts.push({
@@ -254,8 +281,13 @@ function ignoreDupes(err) {
 }
 
 // Push an admin-panel account change into Better Auth (email, name,
-// phone, password hash). legacyId is the legacy user _id.
-async function updateAuthAccount(legacyId, { email, name, phone, passwordHash }) {
+// phone, role, isBlocked, password hash). legacyId is the legacy
+// user _id. Role/isBlocked are written exactly as given (demotion
+// and unblock stick); callers validate them first.
+async function updateAuthAccount(
+  legacyId,
+  { email, name, phone, role, isBlocked, passwordHash }
+) {
   const oid = toObjectId(legacyId);
   if (!oid) return;
   const now = new Date();
@@ -263,6 +295,8 @@ async function updateAuthAccount(legacyId, { email, name, phone, passwordHash })
   if (email) set.email = String(email).toLowerCase();
   if (name) set.name = name;
   if (phone) set.phone = phone;
+  if (role === "admin" || role === "customer") set.role = role;
+  if (typeof isBlocked === "boolean") set.isBlocked = isBlocked;
   await authUserCol().updateOne({ _id: oid }, { $set: set });
   if (passwordHash) {
     await authAccountCol().updateOne(
@@ -273,6 +307,19 @@ async function updateAuthAccount(legacyId, { email, name, phone, passwordHash })
       { upsert: true }
     );
   }
+}
+
+// Delete every Better Auth session for a user (block / demote), so
+// an already-issued bearer token or cookie stops working at once.
+// Legacy JWTs cannot be revoked, but protect/order checks read
+// isBlocked/role from the DB on every request, so they are covered.
+async function revokeUserSessions(userId) {
+  const oid = toObjectId(userId);
+  if (!oid) return 0;
+  const result = await db()
+    .collection("session")
+    .deleteMany({ $or: [{ userId: oid }, { userId: oid.toString() }] });
+  return result.deletedCount || 0;
 }
 
 // Current credential hash for a user id (either collection's id — same).
@@ -303,6 +350,7 @@ module.exports = {
   ensureAuthUser,
   migrateLegacyUsers,
   updateAuthAccount,
+  revokeUserSessions,
   getCredentialHash,
   ensureAuthIndexes,
   toObjectId,

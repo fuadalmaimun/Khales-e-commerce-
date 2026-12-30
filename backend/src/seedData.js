@@ -239,13 +239,13 @@ const products = [
     size: "250ml",
     image: "/images/banner-oils.jpg",
     isFeatured: true,
-    description: "নিজস্ব মেশিনে তৈরি খাঁটি নারিকেলের তেল। রান্না ও চুলের যত্নে উপকারী।",
+    description: "খাঁটি নারিকেলের তেল। রান্না ও চুলের যত্নে উপকারী।",
     ingredients: "১০০% নারিকেল",
   }),
 ];
 
 const banners = [
-  { title: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1, placement: "hero", showInPopup: true },
+  { title: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা", image: "/images/banner-oils.jpg", link: "/category/special-oil", sortOrder: 1, placement: "hero", showInPopup: true },
   { title: "খাঁটি সরিষার তেল — কাঠের ঘানিতে ভাঙানো", image: "/images/cover.jpg", link: "/category/mustard-oil", sortOrder: 2, placement: "hero", showInPopup: true },
   { title: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়", image: "/images/banner-spices.jpg", link: "/category/spice-powder", sortOrder: 3, placement: "hero", showInPopup: true },
   { title: "কম্বো অফার — মাত্র ৯৯৯ টাকায়", image: "/images/banner-wide.jpg", link: "/category/combo", sortOrder: 4, placement: "wide", showInPopup: false },
@@ -259,7 +259,7 @@ const coupons = [
 const settings = {
   shopName: "খালেস প্রোডাক্ট",
   shopNameEn: "Khales Product",
-  tagline: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
+  tagline: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
   manufacturer: "Al-Hadi Group",
   facebook: "https://www.facebook.com/profile.php?id=61576682864547",
   instagram: "",

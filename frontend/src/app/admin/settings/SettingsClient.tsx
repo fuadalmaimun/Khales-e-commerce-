@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import {
   Globe,
+  LayoutGrid,
   KeyRound,
   Save,
   Megaphone,
@@ -25,6 +26,7 @@ import type { Settings } from "@/lib/types";
 // Same field keys and save payload as before — only grouped and
 // relabelled in easy English.
 interface SettingField {
+  options?: { value: string; label: string }[];
   key: string;
   label: string;
   type?: string;
@@ -43,7 +45,7 @@ const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingF
       {
         key: "tagline",
         label: "Tagline",
-        placeholder: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
+        placeholder: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
       },
     ],
   },
@@ -86,6 +88,22 @@ const groups: { title: string; icon: LucideIcon; note?: string; fields: SettingF
       { key: "appOfferTitle", label: "App offer title", placeholder: "অ্যাপ ব্যবহারকারীদের জন্য বিশেষ অফার" },
       { key: "appOfferText", label: "App offer text", placeholder: "অ্যাপ থেকে অর্ডারে কুপন কোড ব্যবহার করুন" },
       { key: "appOfferCoupon", label: "App offer coupon code", placeholder: "KHALES10" },
+    ],
+  },
+  {
+    title: "Homepage Sections & Language",
+    icon: LayoutGrid,
+    note: "Turn homepage sections on or off. Top Selling shows Best Selling products (tick Best Selling on the product). Default language is for new visitors.",
+    fields: [
+      { key: "defaultLanguage", label: "Default language (new visitors)", type: "select", options: [{ value: "bn", label: "Bangla" }, { value: "en", label: "English" }, { value: "ar", label: "Arabic" }] },
+      { key: "featuredCategoriesEnabled", label: "Featured Categories section", type: "checkbox" },
+      { key: "topSellingEnabled", label: "Top Selling section", type: "checkbox" },
+      { key: "topSellingCount", label: "Top Selling products count", type: "number" },
+      { key: "allProductsEnabled", label: "All Products section", type: "checkbox" },
+      { key: "recentlyViewedEnabled", label: "Recently Viewed section", type: "checkbox" },
+      { key: "trustEnabled", label: "Trust cards (COD / delivery)", type: "checkbox" },
+      { key: "reviewsEnabled", label: "Reviews & About section", type: "checkbox" },
+      { key: "whatsappEnabled", label: "Floating WhatsApp button", type: "checkbox" },
     ],
   },
   {
@@ -152,6 +170,14 @@ export default function SettingsClient() {
           wideBannerEnabled: form.wideBannerEnabled !== "false",
           appOfferEnabled: form.appOfferEnabled !== "false",
           topOfferEnabled: form.topOfferEnabled !== "false",
+          topSellingCount: Number(form.topSellingCount) || 4,
+          featuredCategoriesEnabled: form.featuredCategoriesEnabled !== "false",
+          topSellingEnabled: form.topSellingEnabled !== "false",
+          allProductsEnabled: form.allProductsEnabled !== "false",
+          recentlyViewedEnabled: form.recentlyViewedEnabled !== "false",
+          trustEnabled: form.trustEnabled !== "false",
+          reviewsEnabled: form.reviewsEnabled !== "false",
+          whatsappEnabled: form.whatsappEnabled !== "false",
         }),
       });
       setMsgTone("success");
@@ -220,6 +246,11 @@ export default function SettingsClient() {
                       />
                       {form[f.key] !== "false" ? "On — showing" : "Off — hidden"}
                     </label>
+                  ) : f.type === "select" ? (
+                    <select id={`s-${f.key}`} className={adminInput} value={form[f.key] ?? "bn"}
+                      onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}>
+                      {(f.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
                   ) : (
                     <input
                       id={`s-${f.key}`}

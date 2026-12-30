@@ -2,7 +2,7 @@
 import { Phone, Search, ShoppingCart, Truck, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useAuth } from "@/context/AuthContext";
@@ -19,7 +19,11 @@ export default function Header() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const settings = useSettings();
+  const pathname = usePathname();
   const phone = settings.phone || SHOP.phone;
+
+  // The admin panel has its own shell/top bar.
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">

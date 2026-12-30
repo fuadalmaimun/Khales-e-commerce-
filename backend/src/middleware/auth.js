@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { getSessionUser } = require("../auth");
 const { ensureLegacyUser } = require("../authSync");
+const { BLOCKED_MESSAGE } = require("../utils/helpers");
 
 // Read "Authorization: Bearer <token>" and load the legacy user, if any.
 // Accepts a Better Auth session token (primary) and, as a fallback for
@@ -41,11 +42,16 @@ async function loadUser(req) {
   return user;
 }
 
-// Login required.
+// Login required. Blocked accounts are rejected here too (403), so
+// a session/JWT issued before the block stops working immediately —
+// role/isBlocked are read fresh from the DB on every request.
 async function protect(req, res, next) {
   try {
     const user = await loadUser(req);
     if (!user) return res.status(401).json({ message: "Login required" });
+    if (user.isBlocked === true) {
+      return res.status(403).json({ message: BLOCKED_MESSAGE, code: "USER_BLOCKED" });
+    }
     req.user = user;
     next();
   } catch (err) {
@@ -54,6 +60,9 @@ async function protect(req, res, next) {
 }
 
 // Login optional (guest checkout). Bad token = treated as guest.
+// A blocked user is still loaded (not treated as guest) so routes
+// like POST /api/orders can reject them with 403 instead of letting
+// them check out as a guest with the same token.
 async function optionalAuth(req, res, next) {
   try {
     req.user = (await loadUser(req)) || null;

@@ -30,8 +30,8 @@ const homeReviews = [
 ];
 
 export function HomeInfo({
-  shopName, manufacturer, address,
-}: { shopName: string; manufacturer: string; address: string }) {
+  shopName, manufacturer, address, showTrust = true, showReviews = true,
+}: { shopName: string; manufacturer: string; address: string; showTrust?: boolean; showReviews?: boolean }) {
   const { t } = useLanguage();
   const name = shopName === SHOP.name ? t("brand.name") : shopName;
   const trust = [
@@ -45,7 +45,7 @@ export function HomeInfo({
   ];
   return (
     <>
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-6" aria-label={t("home.trustPure")}>
+      {showTrust && (<section className="max-w-7xl mx-auto px-3 sm:px-4 py-6" aria-label={t("home.trustPure")}>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {trust.map((item) => (
             <div key={item.title} className="bg-mint rounded-2xl p-4 text-center">
@@ -55,9 +55,9 @@ export function HomeInfo({
             </div>
           ))}
         </div>
-      </section>
+      </section>)}
 
-      <section className="bg-cream py-10 mt-6" aria-label={t("home.reviewsHeading")}>
+      {showReviews && (<section className="bg-cream py-10 mt-6" aria-label={t("home.reviewsHeading")}>
         <div className="max-w-7xl mx-auto px-3 sm:px-4">
           <h2 className="text-2xl font-extrabold text-deep mb-4 text-center flex items-center justify-center gap-2">
             <MessageSquareQuote className="w-6 h-6 text-leaf" aria-hidden />{t("home.reviewsHeading")}
@@ -78,14 +78,13 @@ export function HomeInfo({
           <div className="text-center mt-8 max-w-2xl mx-auto">
             <h2 className="text-xl font-extrabold text-deep">{t("common.about")}</h2>
             <p className="text-gray-700 mt-2">{t("home.aboutText", { name, manufacturer, address })}</p>
-            <p className="font-bold text-deep mt-3">{t("brand.tagline")}</p>
             <p className="font-bold text-leaf mt-1 flex items-center justify-center gap-1.5">
               <Tag className="w-4 h-4 shrink-0" aria-hidden />{t("brand.wholesale")}
             </p>
             <Link href="/about" className="btn-primary mt-4">{t("home.learnMore")}</Link>
           </div>
         </div>
-      </section>
+      </section>)}
     </>
   );
 }

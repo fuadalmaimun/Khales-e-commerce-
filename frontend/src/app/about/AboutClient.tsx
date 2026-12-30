@@ -25,7 +25,6 @@ export default function AboutClient({ settings: s }: { settings: Settings }) {
       </h1>
       <Image src="/images/products-group.jpg" alt={t("brand.name")} width={1400} height={800}
         className="w-full h-auto rounded-3xl object-cover" />
-      <p className="text-center font-extrabold text-deep text-lg mt-5">{tagline}</p>
       <p className="text-center font-bold text-leaf mt-1 flex items-center justify-center gap-1.5">
         <Tag className="w-4 h-4 shrink-0" aria-hidden />{t("brand.wholesale")}
       </p>

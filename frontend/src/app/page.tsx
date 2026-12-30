@@ -4,7 +4,7 @@ import Link from "next/link";
 import AppOnlyHome from "@/components/AppOnlyHome";
 import FeaturedCategories from "@/components/FeaturedCategories";
 import HeroCarousel from "@/components/HeroCarousel";
-import { HomeInfo, HomeTagline } from "@/components/HomeSections";
+import { HomeInfo } from "@/components/HomeSections";
 import ProductCard, { TopSellingCard } from "@/components/ProductCard";
 import { T } from "@/components/T";
 import RecentlyViewed from "@/components/RecentlyViewed";
@@ -30,7 +30,8 @@ export default async function HomePage() {
   ]);
   const bestSelling = products.filter((p) => p.bestSelling);
   // Older databases may not have the bestSelling flag yet — fall back to featured.
-  const topSelling = (bestSelling.length ? bestSelling : products.filter((p) => p.isFeatured)).slice(0, 10);
+  const topCount = Math.min(12, Math.max(1, Number(settings.topSellingCount) || 4));
+  const topSelling = (bestSelling.length ? bestSelling : products.filter((p) => p.isFeatured)).slice(0, topCount);
   const wide = banners.find((b) => b.placement === "wide") ||
     banners.find((b) => !b.placement && b.image.includes("banner-wide")) ||
     { image: "/images/banner-wide.jpg", title: "খালেস প্রোডাক্ট অফার", link: "/category/combo" };
@@ -70,12 +71,11 @@ export default async function HomePage() {
       <HeroCarousel />
       <AppOnlyHome />
 
-      <HomeTagline />
 
 
-      <FeaturedCategories categories={categories} />
+      {settings.featuredCategoriesEnabled !== false && <FeaturedCategories categories={categories} />}
 
-      {topSelling.length > 0 && (
+      {settings.topSellingEnabled !== false && topSelling.length > 0 && (
         <section className="max-w-7xl mx-auto px-3 sm:px-4 py-5">
           <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4"><T k="home.topSelling" /></h2>
           <div className="grid md:grid-cols-2 gap-3 sm:gap-4">
@@ -93,19 +93,23 @@ export default async function HomePage() {
       </section>
       )}
 
-      <RecentlyViewed />
+      {settings.recentlyViewedEnabled !== false && <RecentlyViewed />}
 
+      {settings.allProductsEnabled !== false && (
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-6">
         <h2 className="text-xl sm:text-2xl font-extrabold text-deep mb-4"><T k="home.allProducts" /></h2>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
           {products.map((p) => <ProductCard key={p._id} product={p} />)}
         </div>
       </section>
+      )}
 
       <HomeInfo
         shopName={settings.shopName || SHOP.name}
         manufacturer={SHOP.manufacturer}
-        address={SHOP.address}
+        address={settings.address || SHOP.address}
+        showTrust={settings.trustEnabled !== false}
+        showReviews={settings.reviewsEnabled !== false}
       />
     </>
   );

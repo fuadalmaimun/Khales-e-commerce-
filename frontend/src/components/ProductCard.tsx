@@ -151,7 +151,7 @@ export function TopSellingCard({ product }: { product: Product }) {
           <Star className="w-3 h-3 fill-white" aria-hidden />{t("common.bestSelling")}
         </span>
       )}
-      <Link href={`/product/${product.slug}`} className="relative shrink-0 w-[38%] sm:w-[42%] block">
+      <Link href={`/product/${product.slug}`} className="relative shrink-0 w-[34%] sm:w-[36%] block">
         {save > 0 && (
           <span aria-label={t("product.discountAria", { amount: save })}
             className="absolute top-2 end-2 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600 text-white shadow-md ring-2 ring-white flex flex-col items-center justify-center leading-none">
@@ -162,14 +162,14 @@ export function TopSellingCard({ product }: { product: Product }) {
         {product.image && !imgError ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={product.image} alt={product.name} onError={() => setImgError(true)} loading="lazy" decoding="async"
-            className="w-full h-full min-h-[170px] sm:min-h-[210px] object-cover bg-mint" />
+            className="w-full h-full h-[150px] sm:h-[175px] object-cover bg-mint" />
         ) : (
-          <div className="w-full h-full min-h-[170px] sm:min-h-[210px] bg-gradient-to-br from-mint to-cream flex items-center justify-center" role="img" aria-label={product.name}>
+          <div className="w-full h-full h-[150px] sm:h-[175px] bg-gradient-to-br from-mint to-cream flex items-center justify-center" role="img" aria-label={product.name}>
             <CategoryIcon slug={product.category} className="w-16 h-16 text-leaf/60" />
           </div>
         )}
       </Link>
-      <div className="flex-1 min-w-0 p-3 sm:p-5 flex flex-col justify-center">
+      <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col justify-center">
         <Link href={`/product/${product.slug}`}>
           <h3 className="font-extrabold text-gray-900 leading-snug text-base sm:text-xl line-clamp-2">{product.name}</h3>
         </Link>
@@ -186,7 +186,7 @@ export function TopSellingCard({ product }: { product: Product }) {
             <span className="inline-block bg-red-50 text-red-600 text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full">{t("common.outOfStock")}</span>
           ) : null}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:gap-2 max-w-sm">
+        <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:gap-2 w-full max-w-md">
           <button onClick={() => addToCart(product)} disabled={outOfStock}
             className="h-11 px-1 rounded-xl border-2 border-leaf text-leaf bg-white text-[11px] sm:text-sm font-extrabold hover:bg-mint disabled:opacity-50 transition flex items-center justify-center gap-1">
             <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden /><span>{t("common.addToCart")}</span>

@@ -4,6 +4,7 @@ import {
   Phone, Tag, Truck,
 } from "lucide-react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icons";
 import { useLanguage } from "@/context/LanguageContext";
@@ -12,7 +13,10 @@ import { categoryNameFor } from "@/lib/i18n";
 import { useSettings } from "@/lib/useSettings";
 
 export default function Footer() {
+  const pathname = usePathname();
   const s = useSettings();
+  // The admin panel has its own shell (no storefront footer).
+  if (pathname.startsWith("/admin")) return null;
   const { lang, t } = useLanguage();
   const phone = s.phone || SHOP.phone;
   const whatsapp = String(s.whatsapp || SHOP.whatsapp).replace(/\D/g, "");
@@ -30,7 +34,6 @@ export default function Footer() {
           <Image src="/images/logo-transparent.png" alt={t("header.logoAlt")} width={150} height={64} className="h-16 w-auto" />
           <p className="mt-3 text-mint text-sm leading-relaxed">{t("footer.blurb", { name })}</p>
           <p className="mt-2 text-sm text-mint">{t("footer.manufacturer", { name: s.manufacturer || SHOP.manufacturer })}</p>
-          <p className="mt-2 text-sm font-bold text-white">{tagline}</p>
           <p className="mt-1 text-sm font-bold text-mustard flex items-center gap-1.5">
             <Tag className="w-4 h-4 shrink-0" aria-hidden /> {t("brand.wholesale")}
           </p>

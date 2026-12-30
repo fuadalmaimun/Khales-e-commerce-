@@ -16,7 +16,7 @@ export const SHOP = {
   manufacturer: "Al-Hadi Group",
   deliveryDhaka: 70,
   deliveryOutside: 130,
-  tagline: "নিজস্ব মেশিনে তৈরি ১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
+  tagline: "১০০% খালেস ও হালাল পণ্যের বিশ্বস্ত ঠিকানা",
   wholesale: "সকল পণ্য পাইকারি ও খুচরা বিক্রয় করা হয়",
 };
 
@@ -42,6 +42,15 @@ export const fallbackSettings: Settings = {
   topOfferEnabled: true,
   topOfferText: "",
   topOfferLink: "",
+  defaultLanguage: "bn",
+  featuredCategoriesEnabled: true,
+  topSellingEnabled: true,
+  topSellingCount: 4,
+  allProductsEnabled: true,
+  recentlyViewedEnabled: true,
+  trustEnabled: true,
+  reviewsEnabled: true,
+  whatsappEnabled: true,
 };
 
 export const fallbackCategories: Category[] = [
